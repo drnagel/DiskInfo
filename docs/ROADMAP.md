@@ -31,17 +31,11 @@
 - [ ] Developer ID signing and notarization, Homebrew cask
 - [x] "Copy Report" (text, like CrystalDiskInfo's Edit > Copy), shared with the CLI
 
-## Phase 4 — monitoring 🚧
+## Phase 4 — monitoring ✅
 
 - [x] Menu bar item with temperature and health color; keeps monitoring with the window closed
 - [x] Notifications when health drops or the temperature reaches the alarm
 - [x] Temperature history graph (24 h / 7 d / 30 d, stored locally for 30 days)
-- [ ] Written-data history graph (the counter is already recorded with each sample)
-- [ ] Per-drive thresholds
-
-## Open questions
-
-- **Apple SSD spare threshold.** Apple drives use a 99 % spare threshold, so CrystalDiskInfo's
-  "spare equals threshold → Caution" rule fires very early on them (see
-  [HEALTH_RULES.md](HEALTH_RULES.md#notes-for-apple-ssds)). We may add an option, or an
-  Apple-specific rule, once there is more data from real machines.
+- [x] Data written graph (per hour or per day, from the total-writes counter)
+- [x] Per-drive alarm temperature
+- [x] Apple SSD exception to the spare-threshold rule (see HEALTH_RULES.md)

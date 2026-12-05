@@ -116,7 +116,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
 name = "diskinfo-cli"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "clap",
  "diskinfo-core",
@@ -125,7 +125,7 @@ dependencies = [
 
 [[package]]
 name = "diskinfo-core"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "core-foundation",
  "core-foundation-sys",
@@ -135,7 +135,7 @@ dependencies = [
 
 [[package]]
 name = "diskinfo-ffi"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "diskinfo-core",
  "serde",

@@ -133,5 +133,10 @@ Driver), and current macOS versions discourage those. DiskInfoMac does not insta
 and drops samples older than 30 days. It is saved as JSON in
 `~/Library/Application Support/DiskInfoMac/history.json`. Drives are keyed by the first 12 bytes
 of a SHA-256 of model and serial number, so the file holds no serial numbers and a drive keeps
-its history when its BSD name changes. `TemperatureHistoryView` draws it with Swift Charts.
+its history when its BSD name changes. `TemperatureHistoryView` and `WrittenHistoryView` draw
+it with Swift Charts.
+
+Per-drive alarm temperatures (`DriveSettings.swift`) are stored in UserDefaults under the same
+anonymous key. After each scan the app recomputes the temperature verdict of those drives; the
+Rust core always uses the global alarm.
 History lives only in the app; the Rust core and the CLI stay stateless.

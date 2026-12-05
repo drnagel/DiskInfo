@@ -27,6 +27,16 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            if store.disks.contains(where: { $0.health.temperatureCelsius != nil }) {
+                Section("Alarm temperature per drive") {
+                    ForEach(store.disks.filter { $0.health.temperatureCelsius != nil }) { disk in
+                        DriveAlarmRow(disk: disk, globalAlarm: alarmTemperature)
+                    }
+                    Text("Turn on a custom value for a drive that runs hotter or cooler than the rest, for example an external enclosure.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Section("Monitoring") {
                 Picker("Refresh automatically", selection: $refreshMinutes) {
                     Text("Never").tag(0)
@@ -72,5 +82,52 @@ struct SettingsView: View {
         .onChange(of: notifications) { enabled in
             if enabled { Notifier.shared.requestAuthorization() }
         }
+    }
+}
+
+/// One drive in Settings: use the global alarm temperature or a custom one.
+private struct DriveAlarmRow: View {
+    let disk: Disk
+    let globalAlarm: Int
+    @EnvironmentObject private var store: DiskStore
+    @State private var custom = false
+    @State private var value = 60
+
+    var body: some View {
+        HStack {
+            Toggle(isOn: $custom) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(disk.model)
+                    Text(disk.bsdName ?? "")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .toggleStyle(.checkbox)
+            Spacer()
+            if custom {
+                Stepper(value: $value, in: 30...100) {
+                    Text("\(value) °C").monospacedDigit()
+                }
+            } else {
+                Text("\(globalAlarm) °C (global)")
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+        }
+        .onAppear {
+            let stored = DriveSettings.alarm(for: disk)
+            custom = stored != nil
+            value = stored ?? globalAlarm
+        }
+        .onChange(of: custom) { _ in save() }
+        .onChange(of: value) { _ in save() }
+    }
+
+    private func save() {
+        let newValue = custom ? value : nil
+        guard newValue != DriveSettings.alarm(for: disk) else { return }
+        DriveSettings.setAlarm(newValue, for: disk)
+        store.refresh()
     }
 }

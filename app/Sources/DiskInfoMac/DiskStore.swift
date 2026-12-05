@@ -132,8 +132,9 @@ final class DiskStore: ObservableObject {
         isScanning = false
         lastUpdated = Date()
         switch result {
-        case .success(let newDisks):
+        case .success(let scanned):
             errorMessage = nil
+            let newDisks = DriveSettings.apply(to: scanned)
             if UserDefaults.standard.bool(forKey: Prefs.notifications), !disks.isEmpty {
                 Notifier.shared.notifyChanges(from: disks, to: newDisks)
             }

@@ -25,7 +25,7 @@ struct DiskDetailView: View {
                     StatusTile(
                         title: "Temperature",
                         value: Format.temperature(disk.health.temperatureCelsius),
-                        detail: nil,
+                        detail: DriveSettings.alarm(for: disk).map { "Alarm \($0) °C" },
                         status: disk.health.temperatureStatus
                     )
                 }
@@ -43,10 +43,12 @@ struct DiskDetailView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 320)
+            .frame(maxWidth: 380)
 
             if pane == DetailPane.temperature.rawValue {
                 TemperatureHistoryView(disk: disk)
+            } else if pane == DetailPane.written.rawValue {
+                WrittenHistoryView(disk: disk)
             } else if let smart = disk.smart, !smart.attributes.isEmpty {
                 SmartTableView(attributes: smart.attributes)
             } else {
@@ -59,9 +61,15 @@ struct DiskDetailView: View {
 
 /// Bottom half of the detail view.
 enum DetailPane: String, CaseIterable, Identifiable {
-    case smart, temperature
+    case smart, temperature, written
     var id: String { rawValue }
-    var label: String { self == .smart ? "S.M.A.R.T." : "Temperature History" }
+    var label: String {
+        switch self {
+        case .smart: return "S.M.A.R.T."
+        case .temperature: return "Temperature"
+        case .written: return "Data Written"
+        }
+    }
 }
 
 /// Large colored tile, like CrystalDiskInfo's "Health Status" and "Temperature" boxes.

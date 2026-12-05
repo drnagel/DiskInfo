@@ -24,7 +24,7 @@ information on one clear screen, for free.
 | 1 | Rust engine + `diskinfo` command-line tool (NVMe) | ✅ Working |
 | 2 | ATA/SATA S.M.A.R.T. (Intel Macs, SATA enclosures) | Planned |
 | 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | ✅ Released (see [Download](#download)) |
-| 4 | Menu bar temperature, alerts, history | 🚧 Menu bar, alerts and temperature history done |
+| 4 | Menu bar temperature, alerts, history | ✅ Menu bar, alerts, history graphs, per-drive alarm |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 
@@ -123,6 +123,11 @@ DiskInfoMac uses CrystalDiskInfo's rules for NVMe drives, in this order:
 5. Remaining life (`100 − Percentage Used`) at or below 10 % → **Caution**
 6. Otherwise → **Good**
 
+As on Windows, a worn but working drive stays **Good**: 80 % or 30 % remaining life is Good,
+and only 10 % or less is Caution. One deliberate exception: Apple SSDs use a 99 % spare
+threshold, which would trip rules 3 and 4 on almost new drives, so for them DiskInfoMac skips
+those two rules and trusts the drive's own critical-warning bit instead.
+
 Temperature is rated separately: **Bad** at or above 60 °C (configurable), otherwise **Good**.
 The full rules, with the reasoning and source references, are in
 [docs/HEALTH_RULES.md](docs/HEALTH_RULES.md).
@@ -159,6 +164,11 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
   refresh in `~/Library/Application Support/DiskInfoMac/history.json`, kept for 30 days. Drives
   are identified there by a hash, never by serial number, and the history can be cleared in
   Settings.
+* A **data written graph**: how much was written to the drive per hour (24 hours) or per day
+  (7 and 30 days), from the drive's own total-writes counter.
+* A **per-drive alarm temperature** (Settings > Alarm temperature per drive), for example a
+  lower one for an external enclosure. The drive's temperature tile then shows its alarm.
+  Copy Report and the `diskinfo` command use the global alarm temperature.
 * **Light and dark mode.** By default the app follows macOS (System Settings > Appearance), just
   as CrystalDiskInfo follows Windows; Settings > Display can force Light or Dark. Light mode uses
   a soft gray window with white, outlined fields, close to CrystalDiskInfo's default look.

@@ -72,9 +72,10 @@ pub(crate) fn build_nvme_smart(
     log: NvmeSmartLog,
     thresholds: &Thresholds,
 ) -> (SmartData, HealthReport, Vec<String>) {
+    let vendor = identify.as_ref().map(|id| id.pci_vendor_id);
     let mut attributes = nvme::attributes(&log);
-    health::annotate_nvme_attributes(model, &log, &mut attributes, thresholds);
-    let report = health::evaluate_nvme(model, &log, thresholds);
+    health::annotate_nvme_attributes(model, vendor, &log, &mut attributes, thresholds);
+    let report = health::evaluate_nvme(model, vendor, &log, thresholds);
 
     let mut features = vec!["S.M.A.R.T.".to_string()];
     if let Some(id) = &identify {

@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 /// One reading of one drive.
@@ -37,11 +36,7 @@ final class HistoryStore: ObservableObject {
         load()
     }
 
-    static func key(for disk: Disk) -> String {
-        let identity = "\(disk.model)|\(disk.serial ?? disk.bsdName ?? "")"
-        let digest = SHA256.hash(data: Data(identity.utf8))
-        return digest.prefix(12).map { String(format: "%02x", $0) }.joined()
-    }
+    static func key(for disk: Disk) -> String { disk.stableKey }
 
     func samples(for disk: Disk, since: Date) -> [HistorySample] {
         (samples[Self.key(for: disk)] ?? []).filter { $0.date >= since }

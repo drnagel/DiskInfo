@@ -1,24 +1,28 @@
 import Charts
 import SwiftUI
 
-/// Temperature over time for one drive, with the alarm temperature as a dashed line.
-struct TemperatureHistoryView: View {
-    enum Range: String, CaseIterable, Identifiable {
-        case day = "24 hours", week = "7 days", month = "30 days"
-        var id: String { rawValue }
-        var seconds: TimeInterval {
-            switch self {
-            case .day: return 24 * 3600
-            case .week: return 7 * 24 * 3600
-            case .month: return 30 * 24 * 3600
-            }
+/// Time span shown by the history graphs.
+enum HistoryRange: String, CaseIterable, Identifiable {
+    case day = "24 hours", week = "7 days", month = "30 days"
+    var id: String { rawValue }
+    var seconds: TimeInterval {
+        switch self {
+        case .day: return 24 * 3600
+        case .week: return 7 * 24 * 3600
+        case .month: return 30 * 24 * 3600
         }
     }
+}
 
+/// Temperature over time for one drive, with the alarm temperature as a dashed line.
+struct TemperatureHistoryView: View {
     let disk: Disk
     @EnvironmentObject private var history: HistoryStore
-    @AppStorage(Prefs.alarmTemperature) private var alarmTemperature = 60
-    @State private var range: Range = .day
+    @AppStorage(Prefs.alarmTemperature) private var globalAlarm = 60
+
+    /// Per-drive alarm if set in Settings, otherwise the global one.
+    private var alarmTemperature: Int { DriveSettings.alarm(for: disk) ?? globalAlarm }
+    @AppStorage("historyRange") private var range: HistoryRange = .day
 
     private var points: [(date: Date, celsius: Int)] {
         history.samples(for: disk, since: Date().addingTimeInterval(-range.seconds))
@@ -29,7 +33,7 @@ struct TemperatureHistoryView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Picker("Range", selection: $range) {
-                    ForEach(Range.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(HistoryRange.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
