@@ -25,8 +25,9 @@
 - [x] Settings: alarm temperature, life threshold, auto refresh, serial numbers
 - [x] App bundle built by `scripts/build-app.sh`, icon drawn from code
 - [ ] Screenshots in the README
-- [ ] Universal binary (Apple Silicon + Intel)
-- [ ] Signed and notarized `.app` / `.dmg` releases on GitHub, Homebrew cask
+- [x] Universal binary (Apple Silicon + Intel)
+- [x] GitHub release workflow (`DiskInfoMac.zip` + SHA-256 on every `v*` tag)
+- [ ] Developer ID signing and notarization, Homebrew cask
 - [ ] "Copy report" (text, like CrystalDiskInfo's Edit > Copy)
 
 ## Phase 4 — monitoring

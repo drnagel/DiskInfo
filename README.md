@@ -142,7 +142,25 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
   now, **⌘[** / **⌘]** to switch drives, and a Settings window for thresholds.
 * Light and dark mode, native macOS controls.
 
-There are no downloadable releases yet; build the app as shown below.
+### Download
+
+Get **DiskInfoMac.zip** from the [latest release](https://github.com/drnagel/DiskInfoMac/releases/latest)
+(universal: Apple Silicon and Intel, macOS 13 or later), unzip it and move
+**DiskInfoMac.app** to your Applications folder.
+
+The app is signed ad hoc but **not notarized yet**, so macOS will block the first launch.
+Right-click the app and choose **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/DiskInfoMac.app
+```
+
+For scripts and installers, the newest build is always at
+`https://github.com/drnagel/DiskInfoMac/releases/latest/download/DiskInfoMac.zip`, with its
+checksum in `DiskInfoMac.zip.sha256`.
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a version tag
+such as `v0.2.0` is pushed.
 
 ## Building from source
 
