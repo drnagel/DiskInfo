@@ -20,6 +20,8 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 760, minHeight: 640)
+        .background(Palette.window)
+        .toolbarBackground(Palette.window, for: .windowToolbar)
         .toolbar {
             ToolbarItem(placement: .status) {
                 StatusText()

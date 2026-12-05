@@ -48,12 +48,12 @@ private struct DriveTab: View {
             .padding(.vertical, 7)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(isSelected ? disk.health.status.fill.opacity(0.16) : Color.clear)
+                    .fill(isSelected ? disk.health.status.fill.opacity(0.16) : Palette.field.opacity(0.6))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
                     .strokeBorder(
-                        isSelected ? disk.health.status.fill : Color(nsColor: .separatorColor),
+                        isSelected ? disk.health.status.fill : Palette.border,
                         lineWidth: isSelected ? 1.5 : 1
                     )
             )

@@ -21,10 +21,11 @@
 - [x] Rust ↔ Swift bridge (`diskinfo-ffi`: C ABI returning JSON)
 - [x] CrystalDiskInfo-style main window: drive tabs with status and temperature, large
       health and temperature tiles, the drive information grid and the S.M.A.R.T. table
-- [x] Light and dark mode, native controls, keyboard shortcuts
+- [x] Light and dark mode (follows macOS, or forced in Settings), native controls, keyboard shortcuts
 - [x] Settings: alarm temperature, life threshold, auto refresh, serial numbers
-- [x] App bundle built by `scripts/build-app.sh`, icon drawn from code
-- [ ] Screenshots in the README
+- [x] App bundle built by `scripts/build-app.sh`, icon drawn from code (drive platter, read arm
+      and health ring)
+- [x] Screenshots in the README
 - [x] Universal binary (Apple Silicon + Intel)
 - [x] GitHub release workflow (`DiskInfoMac.zip` + SHA-256 on every `v*` tag)
 - [ ] Developer ID signing and notarization, Homebrew cask
@@ -34,7 +35,8 @@
 
 - [x] Menu bar item with temperature and health color; keeps monitoring with the window closed
 - [x] Notifications when health drops or the temperature reaches the alarm
-- [ ] Temperature and written-data history graphs
+- [x] Temperature history graph (24 h / 7 d / 30 d, stored locally for 30 days)
+- [ ] Written-data history graph (the counter is already recorded with each sample)
 - [ ] Per-drive thresholds
 
 ## Open questions

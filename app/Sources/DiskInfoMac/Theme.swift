@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Status colors in the spirit of CrystalDiskInfo: one strong color per state.
@@ -87,5 +88,33 @@ enum Format {
             return "\(report.status.label) (\(life) %)"
         }
         return report.status.label
+    }
+}
+
+/// Window and field colors. Light mode uses a soft gray window with white, clearly outlined
+/// fields, like CrystalDiskInfo's default theme, instead of macOS's near-white background.
+/// Dark mode keeps the standard macOS colors.
+enum Palette {
+    static let window = dynamic(light: 0xE4E6EA, dark: nil, darkFallback: .windowBackgroundColor)
+    static let field = dynamic(light: 0xFFFFFF, dark: nil, darkFallback: .controlBackgroundColor)
+    static let border = dynamic(light: 0xA9B0BA, dark: nil, darkFallback: .separatorColor)
+
+    private static func dynamic(light: UInt32, dark: UInt32?, darkFallback: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            let isDark = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            if isDark {
+                return dark.map(rgb) ?? darkFallback
+            }
+            return rgb(light)
+        })
+    }
+
+    private static func rgb(_ hex: UInt32) -> NSColor {
+        NSColor(
+            srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
+            green: CGFloat((hex >> 8) & 0xFF) / 255,
+            blue: CGFloat(hex & 0xFF) / 255,
+            alpha: 1
+        )
     }
 }

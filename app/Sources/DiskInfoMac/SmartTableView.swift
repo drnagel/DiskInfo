@@ -30,5 +30,7 @@ struct SmartTableView: View {
             .width(min: 140, ideal: 220)
         }
         .frame(minHeight: 240)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border))
     }
 }

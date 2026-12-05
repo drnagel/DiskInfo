@@ -85,11 +85,11 @@ private struct Field: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: 5)
-                        .fill(Color(nsColor: .controlBackgroundColor))
+                        .fill(Palette.field)
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 5)
-                        .strokeBorder(Color(nsColor: .separatorColor))
+                        .strokeBorder(Palette.border)
                 )
         }
         .font(.callout)

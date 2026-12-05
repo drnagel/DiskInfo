@@ -5,6 +5,7 @@ import SwiftUI
 struct DiskDetailView: View {
     let disk: Disk
     @AppStorage(Prefs.showSerial) private var showSerial = false
+    @AppStorage(Prefs.detailPane) private var pane = DetailPane.smart.rawValue
 
     var body: some View {
         VStack(spacing: 14) {
@@ -37,7 +38,16 @@ struct DiskDetailView: View {
                 ReasonsView(status: disk.health.status, reasons: disk.health.reasons)
             }
 
-            if let smart = disk.smart, !smart.attributes.isEmpty {
+            Picker("View", selection: $pane) {
+                ForEach(DetailPane.allCases) { Text($0.label).tag($0.rawValue) }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .frame(maxWidth: 320)
+
+            if pane == DetailPane.temperature.rawValue {
+                TemperatureHistoryView(disk: disk)
+            } else if let smart = disk.smart, !smart.attributes.isEmpty {
                 SmartTableView(attributes: smart.attributes)
             } else {
                 UnavailableView(reason: disk.smartUnavailableReason)
@@ -45,6 +55,13 @@ struct DiskDetailView: View {
         }
         .padding(16)
     }
+}
+
+/// Bottom half of the detail view.
+enum DetailPane: String, CaseIterable, Identifiable {
+    case smart, temperature
+    var id: String { rawValue }
+    var label: String { self == .smart ? "S.M.A.R.T." : "Temperature History" }
 }
 
 /// Large colored tile, like CrystalDiskInfo's "Health Status" and "Temperature" boxes.
@@ -114,6 +131,7 @@ private struct UnavailableView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding()
-        .background(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: .separatorColor)))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Palette.field))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border))
     }
 }

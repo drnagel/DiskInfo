@@ -11,6 +11,8 @@ enum Prefs {
     static let refreshMinutes = "autoRefreshMinutes"
     static let showMenuBar = "showMenuBarItem"
     static let notifications = "notifyOnChanges"
+    static let appearance = "appearance"
+    static let detailPane = "detailPane"
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
@@ -21,7 +23,34 @@ enum Prefs {
             refreshMinutes: 10, // CrystalDiskInfo default
             showMenuBar: true,
             notifications: true,
+            appearance: Appearance.system.rawValue,
         ])
+    }
+}
+
+/// Window appearance. "System" follows macOS light/dark mode.
+enum Appearance: String, CaseIterable, Identifiable {
+    case system, light, dark
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .system: return "System"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        }
+    }
+
+    /// Applies the stored preference to the whole app (windows, menus, Settings).
+    @MainActor
+    static func applyStored() {
+        let value = UserDefaults.standard.string(forKey: Prefs.appearance) ?? Appearance.system.rawValue
+        switch Appearance(rawValue: value) ?? .system {
+        case .system: NSApp.appearance = nil
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        }
     }
 }
 
@@ -35,6 +64,8 @@ final class DiskStore: ObservableObject {
     @Published private(set) var lastUpdated: Date?
     /// Short confirmation shown in the toolbar, e.g. "Report copied".
     @Published private(set) var notice: String?
+    /// Temperature history, recorded on every successful refresh.
+    let history = HistoryStore()
 
     private var timer: Timer?
     private var noticeTask: Task<Void, Never>?
@@ -107,6 +138,7 @@ final class DiskStore: ObservableObject {
                 Notifier.shared.notifyChanges(from: disks, to: newDisks)
             }
             disks = newDisks
+            history.record(newDisks)
             if selectedID == nil || !newDisks.contains(where: { $0.id == selectedID }) {
                 selectedID = newDisks.first?.id
             }

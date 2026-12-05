@@ -12,6 +12,7 @@ struct DiskInfoMacApp: App {
         Window("DiskInfoMac", id: "main") {
             ContentView()
                 .environmentObject(store)
+                .environmentObject(store.history)
         }
         .defaultSize(width: 860, height: 880)
         .commands {
@@ -44,11 +45,16 @@ struct DiskInfoMacApp: App {
         Settings {
             SettingsView()
                 .environmentObject(store)
+                .environmentObject(store.history)
         }
     }
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        Appearance.applyStored()
+    }
+
     /// With the menu bar item on, DiskInfoMac keeps monitoring after its window closes,
     /// like CrystalDiskInfo in the system tray. Without it, closing the window quits.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

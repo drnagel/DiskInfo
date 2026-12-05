@@ -125,3 +125,13 @@ Driver), and current macOS versions discourage those. DiskInfoMac does not insta
 * All FFI is confined to `macos/`. Registry objects are wrapped in `IoObject`, which
   releases them on drop. CF objects use the `core-foundation` crate's reference counting.
 * Buffers passed to IOKit are always the full size the interface expects (512 or 4096 bytes).
+
+## App-side history
+
+`HistoryStore` (`app/Sources/DiskInfoMac/History.swift`) appends one sample per drive
+(temperature and total bytes written) after every successful refresh, at most one per minute,
+and drops samples older than 30 days. It is saved as JSON in
+`~/Library/Application Support/DiskInfoMac/history.json`. Drives are keyed by the first 12 bytes
+of a SHA-256 of model and serial number, so the file holds no serial numbers and a drive keeps
+its history when its BSD name changes. `TemperatureHistoryView` draws it with Swift Charts.
+History lives only in the app; the Rust core and the CLI stay stateless.

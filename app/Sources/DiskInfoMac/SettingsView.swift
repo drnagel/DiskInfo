@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var store: DiskStore
+    @EnvironmentObject private var history: HistoryStore
     @AppStorage(Prefs.alarmTemperature) private var alarmTemperature = 60
     @AppStorage(Prefs.lifeCaution) private var lifeCaution = 10
     @AppStorage(Prefs.refreshMinutes) private var refreshMinutes = 10
@@ -9,6 +10,9 @@ struct SettingsView: View {
     @AppStorage(Prefs.includeVirtual) private var includeVirtual = false
     @AppStorage(Prefs.showMenuBar) private var showMenuBar = true
     @AppStorage(Prefs.notifications) private var notifications = true
+    @AppStorage(Prefs.appearance) private var appearance = Appearance.system.rawValue
+
+    @State private var confirmClear = false
 
     var body: some View {
         Form {
@@ -39,8 +43,20 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
             }
             Section("Display") {
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(Appearance.allCases) { Text($0.label).tag($0.rawValue) }
+                }
+                .pickerStyle(.segmented)
                 Toggle("Show serial numbers", isOn: $showSerial)
                 Toggle("Show disk images and empty card readers", isOn: $includeVirtual)
+            }
+            Section("History") {
+                LabeledContent("Temperature history") {
+                    Button("Clear…") { confirmClear = true }
+                }
+                Text("Readings stay on this Mac for 30 days. Drives are identified by a hash, never by serial number.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
@@ -49,6 +65,10 @@ struct SettingsView: View {
         .onChange(of: lifeCaution) { _ in store.refresh() }
         .onChange(of: includeVirtual) { _ in store.refresh() }
         .onChange(of: refreshMinutes) { _ in store.rescheduleTimer() }
+        .onChange(of: appearance) { _ in Appearance.applyStored() }
+        .confirmationDialog("Clear temperature history for all drives?", isPresented: $confirmClear) {
+            Button("Clear History", role: .destructive) { history.clear() }
+        }
         .onChange(of: notifications) { enabled in
             if enabled { Notifier.shared.requestAuthorization() }
         }
