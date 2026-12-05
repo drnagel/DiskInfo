@@ -5,6 +5,7 @@ import SwiftUI
 enum HistoryRange: String, CaseIterable, Identifiable {
     case day = "24 hours", week = "7 days", month = "30 days"
     var id: String { rawValue }
+    var label: String { Bundle.main.localizedString(forKey: rawValue, value: rawValue, table: nil) }
     var seconds: TimeInterval {
         switch self {
         case .day: return 24 * 3600
@@ -33,7 +34,7 @@ struct TemperatureHistoryView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Picker("Range", selection: $range) {
-                    ForEach(HistoryRange.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(HistoryRange.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()

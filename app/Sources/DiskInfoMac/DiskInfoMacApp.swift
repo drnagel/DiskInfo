@@ -51,6 +51,14 @@ struct DiskInfoMacApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // Opened at login with the menu bar item on: stay in the menu bar only.
+        if LoginItem.launchedAtLogin(), UserDefaults.standard.object(forKey: Prefs.showMenuBar) as? Bool ?? true {
+            LaunchState.startHidden = true
+            NSApp.setActivationPolicy(.accessory)
+        }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         Appearance.applyStored()
     }

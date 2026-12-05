@@ -74,6 +74,10 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/DiskInfoMac" "$APP/Contents/MacOS/DiskInfoMac"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/app/Resources/Info.plist" > "$APP/Contents/Info.plist"
+# Translations (en is the source language; es.lproj holds the Spanish texts).
+for lproj in "$ROOT"/app/Resources/*.lproj; do
+    cp -R "$lproj" "$APP/Contents/Resources/"
+done
 
 ICONSET="$ROOT/target/AppIcon.iconset"
 rm -rf "$ICONSET"

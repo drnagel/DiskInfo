@@ -52,14 +52,14 @@ struct WrittenHistoryView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Picker("Range", selection: $range) {
-                    ForEach(HistoryRange.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(HistoryRange.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(maxWidth: 300)
                 Spacer()
                 if !buckets.isEmpty {
-                    Text("Written in \(range.rawValue): \(Format.bytes(total))")
+                    Text("Written in \(range.label): \(Format.bytes(total))")
                         .font(.callout.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }

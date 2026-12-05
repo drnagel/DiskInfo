@@ -89,6 +89,18 @@ overall health status.
 | 05 | Percentage Used | Caution if remaining life ≤ the life threshold |
 | others | | Good (informational) |
 
+## Thermal data (informational)
+
+These values are shown in the app's Thermal view and the CLI report. They do **not** change
+the health or temperature status.
+
+| Field | Source | Meaning |
+|---|---|---|
+| Temperature sensors 1-8 | log 02h, bytes 200-215 | Extra sensors (controller, NAND…); 0 = not present |
+| Warning / critical temperature | Identify, bytes 266-269 (WCTEMP / CCTEMP) | Limits set by the manufacturer |
+| Time above warning / critical | log 02h, bytes 192-199 | Minutes spent above those limits |
+| Thermal throttling level 1 / 2 | log 02h, bytes 216-231 | Times and seconds the drive slowed itself to cool down |
+
 ## Defaults and options
 
 | Setting | Default | CLI option | CrystalDiskInfo setting |

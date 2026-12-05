@@ -25,7 +25,7 @@ struct DiskDetailView: View {
                     StatusTile(
                         title: "Temperature",
                         value: Format.temperature(disk.health.temperatureCelsius),
-                        detail: DriveSettings.alarm(for: disk).map { "Alarm \($0) °C" },
+                        detail: DriveSettings.alarm(for: disk).map { String(localized: "Alarm \($0) °C") },
                         status: disk.health.temperatureStatus
                     )
                 }
@@ -43,12 +43,14 @@ struct DiskDetailView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 380)
+            .frame(maxWidth: 480)
 
             if pane == DetailPane.temperature.rawValue {
                 TemperatureHistoryView(disk: disk)
             } else if pane == DetailPane.written.rawValue {
                 WrittenHistoryView(disk: disk)
+            } else if pane == DetailPane.thermal.rawValue {
+                ThermalView(disk: disk)
             } else if let smart = disk.smart, !smart.attributes.isEmpty {
                 SmartTableView(attributes: smart.attributes)
             } else {
@@ -61,20 +63,21 @@ struct DiskDetailView: View {
 
 /// Bottom half of the detail view.
 enum DetailPane: String, CaseIterable, Identifiable {
-    case smart, temperature, written
+    case smart, temperature, written, thermal
     var id: String { rawValue }
-    var label: String {
+    var label: LocalizedStringKey {
         switch self {
         case .smart: return "S.M.A.R.T."
         case .temperature: return "Temperature"
         case .written: return "Data Written"
+        case .thermal: return "Thermal"
         }
     }
 }
 
 /// Large colored tile, like CrystalDiskInfo's "Health Status" and "Temperature" boxes.
 struct StatusTile: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     let detail: String?
     let status: HealthStatus
@@ -110,7 +113,7 @@ private struct ReasonsView: View {
                 .foregroundStyle(status.fill)
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(reasons, id: \.self) { reason in
-                    Text(reason.prefix(1).uppercased() + reason.dropFirst())
+                    Text(CoreText.sentence(reason))
                 }
             }
             .font(.callout)
@@ -131,7 +134,7 @@ private struct UnavailableView: View {
                 .foregroundStyle(.secondary)
             Text("No S.M.A.R.T. data")
                 .font(.headline)
-            Text(reason ?? "This drive does not report health data to macOS.")
+            Text(reason.map(CoreText.sentence) ?? String(localized: "This drive does not report health data to macOS."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

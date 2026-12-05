@@ -33,3 +33,12 @@ put new logic in `diskinfo-core` so the CLI gets it too.
   Do not copy code from GPL projects such as smartmontools.
 * The core must stay read-only: never send commands that modify a drive.
 * Write code, comments and docs in English.
+
+## Translations
+
+The app's texts are in `app/Resources/<language>.lproj/Localizable.strings`. The keys are the
+English texts used in the Swift code, and `scripts/build-app.sh` copies every `.lproj` folder
+into the app. To add a language, copy `es.lproj`, translate the values (never the keys), add
+the language to `AppLanguage` in `app/Sources/DiskInfoMac/Localization.swift`, and check the
+result with `plutil -lint`. Texts that come from the Rust core (health reasons, attribute
+names) are translated in the app by `CoreText`; the CLI stays in English.

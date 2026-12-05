@@ -8,13 +8,15 @@
 - [x] `diskinfo` CLI with full, brief and JSON output; serials masked by default
 - [x] Unit tests for parsing and rules, CI on macOS
 
-## Phase 2 — more drives
+## Phase 2 — more NVMe data
 
-- [ ] ATA/SATA S.M.A.R.T. via `IOATASMARTInterface` (attributes, thresholds, vendor tables
-      from CrystalDiskInfo)
-- [ ] Per-temperature-sensor display and NVMe error log (log page 01h)
+- [x] All temperature sensors, the drive's warning/critical limits (WCTEMP/CCTEMP), time above
+      them and thermal throttling counters (app "Thermal" view and CLI report)
+- [ ] NVMe error log (log page 01h)
 - [ ] Detect Thunderbolt vs. USB4 enclosures more precisely
 - [ ] Investigate USB bridges that expose pass-through without a kernel extension
+- Not planned: ATA/SATA S.M.A.R.T. (only older Intel Macs with internal SATA drives would
+  benefit)
 
 ## Phase 3 — macOS app (SwiftUI) ✅
 
@@ -39,3 +41,9 @@
 - [x] Data written graph (per hour or per day, from the total-writes counter)
 - [x] Per-drive alarm temperature
 - [x] Apple SSD exception to the spare-threshold rule (see HEALTH_RULES.md)
+
+## Phase 5 — everyday use ✅
+
+- [x] Optional open at login, starting in the menu bar only
+- [x] English and Spanish, with a language override in Settings
+- [x] Background check for new versions (once a day, can be turned off)

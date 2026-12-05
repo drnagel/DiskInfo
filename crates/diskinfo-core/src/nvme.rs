@@ -46,6 +46,14 @@ pub struct NvmeSmartLog {
     pub critical_temperature_minutes: u32,
     /// Temperature sensors 1-8 in Kelvin (0 = not implemented).
     pub temperature_sensors_kelvin: [u16; 8],
+    /// Times the controller entered light thermal throttling (thermal management temperature 1).
+    pub thermal_throttle_light_count: u32,
+    /// Times the controller entered heavy thermal throttling (thermal management temperature 2).
+    pub thermal_throttle_heavy_count: u32,
+    /// Total seconds spent in light thermal throttling.
+    pub thermal_throttle_light_seconds: u32,
+    /// Total seconds spent in heavy thermal throttling.
+    pub thermal_throttle_heavy_seconds: u32,
 }
 
 fn u16_le(b: &[u8], off: usize) -> u16 {
@@ -108,11 +116,24 @@ impl NvmeSmartLog {
             warning_temperature_minutes: u32_le(buf, 192),
             critical_temperature_minutes: u32_le(buf, 196),
             temperature_sensors_kelvin: sensors,
+            thermal_throttle_light_count: u32_le(buf, 216),
+            thermal_throttle_heavy_count: u32_le(buf, 220),
+            thermal_throttle_light_seconds: u32_le(buf, 224),
+            thermal_throttle_heavy_seconds: u32_le(buf, 228),
         })
     }
 
     pub fn temperature_celsius(&self) -> Option<i32> {
         kelvin_to_celsius(self.composite_temperature_kelvin)
+    }
+
+    /// Readings of the extra temperature sensors as (sensor number, °C).
+    pub fn sensor_temperatures(&self) -> Vec<(u8, i32)> {
+        self.temperature_sensors_kelvin
+            .iter()
+            .enumerate()
+            .filter_map(|(i, &k)| kelvin_to_celsius(k).map(|c| (i as u8 + 1, c)))
+            .collect()
     }
 
     /// Total host reads in bytes.
@@ -164,6 +185,10 @@ pub struct NvmeIdentify {
     pub supports_trim: bool,
     /// A volatile write cache is present.
     pub volatile_write_cache: bool,
+    /// Warning composite temperature threshold (WCTEMP) in °C, set by the manufacturer.
+    pub warning_temperature_celsius: Option<i32>,
+    /// Critical composite temperature threshold (CCTEMP) in °C, set by the manufacturer.
+    pub critical_temperature_celsius: Option<i32>,
 }
 
 /// NVMe text fields are ASCII, space padded and sometimes NUL padded.
@@ -208,6 +233,8 @@ impl NvmeIdentify {
             total_capacity_bytes: (tnvmcap != 0).then_some(tnvmcap),
             supports_trim: oncs & (1 << 2) != 0,
             volatile_write_cache: vwc & 1 != 0,
+            warning_temperature_celsius: kelvin_to_celsius(u16_le(buf, 266)),
+            critical_temperature_celsius: kelvin_to_celsius(u16_le(buf, 268)),
         })
     }
 
@@ -365,6 +392,8 @@ pub(crate) mod tests {
         b[128..144].copy_from_slice(&3_912u128.to_le_bytes());
         b[144..160].copy_from_slice(&41u128.to_le_bytes());
         b[200..202].copy_from_slice(&313u16.to_le_bytes());
+        b[216..220].copy_from_slice(&3u32.to_le_bytes());
+        b[224..228].copy_from_slice(&95u32.to_le_bytes());
         b
     }
 
@@ -380,6 +409,8 @@ pub(crate) mod tests {
         b[280..296].copy_from_slice(&1_000_555_581_440u128.to_le_bytes());
         b[520..522].copy_from_slice(&0b0000_0100u16.to_le_bytes()); // DSM
         b[525] = 1;
+        b[266..268].copy_from_slice(&357u16.to_le_bytes()); // 84 °C
+        b[268..270].copy_from_slice(&358u16.to_le_bytes()); // 85 °C
         b
     }
 
@@ -396,6 +427,10 @@ pub(crate) mod tests {
         assert_eq!(log.unsafe_shutdowns, 41);
         assert_eq!(log.bytes_read(), 94_162_000 * 512_000);
         assert_eq!(log.temperature_sensors_kelvin[0], 313);
+        assert_eq!(log.sensor_temperatures(), vec![(1, 40)]);
+        assert_eq!(log.thermal_throttle_light_count, 3);
+        assert_eq!(log.thermal_throttle_light_seconds, 95);
+        assert_eq!(log.thermal_throttle_heavy_count, 0);
         assert!(log.critical_warning_flags().is_empty());
     }
 
@@ -429,6 +464,8 @@ pub(crate) mod tests {
     #[test]
     fn parses_identify() {
         let id = NvmeIdentify::parse(&sample_identify()).unwrap();
+        assert_eq!(id.warning_temperature_celsius, Some(84));
+        assert_eq!(id.critical_temperature_celsius, Some(85));
         assert_eq!(id.pci_vendor_id, 0x106B);
         assert_eq!(id.serial, "TESTSERIAL0000000000");
         assert_eq!(id.model, "EXAMPLE SSD 1TB");

@@ -13,6 +13,7 @@ enum Prefs {
     static let notifications = "notifyOnChanges"
     static let appearance = "appearance"
     static let detailPane = "detailPane"
+    static let checkUpdates = "checkForUpdates"
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
@@ -24,6 +25,7 @@ enum Prefs {
             showMenuBar: true,
             notifications: true,
             appearance: Appearance.system.rawValue,
+            checkUpdates: true,
         ])
     }
 }
@@ -36,9 +38,9 @@ enum Appearance: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .system: return "System"
-        case .light: return "Light"
-        case .dark: return "Dark"
+        case .system: return String(localized: "System")
+        case .light: return String(localized: "Light")
+        case .dark: return String(localized: "Dark")
         }
     }
 
@@ -64,6 +66,8 @@ final class DiskStore: ObservableObject {
     @Published private(set) var lastUpdated: Date?
     /// Short confirmation shown in the toolbar, e.g. "Report copied".
     @Published private(set) var notice: String?
+    /// Newer version found on GitHub, if any.
+    @Published private(set) var availableUpdate: String?
     /// Temperature history, recorded on every successful refresh.
     let history = HistoryStore()
 
@@ -95,6 +99,19 @@ final class DiskStore: ObservableObject {
         }
         refresh()
         rescheduleTimer()
+        checkForUpdates()
+    }
+
+    /// Background check a few seconds after launch; never blocks the window.
+    func checkForUpdates() {
+        guard UserDefaults.standard.bool(forKey: Prefs.checkUpdates) else {
+            availableUpdate = nil
+            return
+        }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            self.availableUpdate = await UpdateChecker.check()
+        }
     }
 
     private struct ScanSettings {
@@ -162,7 +179,7 @@ final class DiskStore: ObservableObject {
                 let pasteboard = NSPasteboard.general
                 pasteboard.clearContents()
                 pasteboard.setString(text, forType: .string)
-                self.show(notice: "Report copied")
+                self.show(notice: String(localized: "Report copied"))
             }
         }
     }

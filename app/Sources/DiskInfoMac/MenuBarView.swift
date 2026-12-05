@@ -22,7 +22,7 @@ struct MenuBarMenu: View {
 
     var body: some View {
         if store.disks.isEmpty {
-            Text(store.isScanning ? "Reading drives…" : "No drives")
+            Text(store.isScanning ? LocalizedStringKey("Reading drives…") : LocalizedStringKey("No drives"))
         }
         ForEach(store.disks) { disk in
             Button {
@@ -34,6 +34,10 @@ struct MenuBarMenu: View {
             }
         }
         Divider()
+        if let version = store.availableUpdate {
+            Link("Version \(version) available…", destination: UpdateChecker.releasesPage)
+            Divider()
+        }
         Button("Open DiskInfoMac") { showMainWindow() }
         Button("Refresh") { store.refresh() }
         Button("Copy Report") { store.copyReport() }
@@ -51,6 +55,7 @@ struct MenuBarMenu: View {
     }
 
     private func showMainWindow() {
+        NSApp.setActivationPolicy(.regular)
         openWindow(id: "main")
         NSApp.activate(ignoringOtherApps: true)
     }

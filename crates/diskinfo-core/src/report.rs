@@ -2,9 +2,9 @@
 
 use std::fmt::Write as _;
 
-use crate::format::{bytes, thousands};
+use crate::format::{bytes, duration_seconds, thousands};
 use crate::model::{mask_serial, Disk, HealthStatus, Protocol, SmartData};
-use crate::nvme::kelvin_to_celsius;
+use crate::nvme::{NvmeIdentify, NvmeSmartLog};
 
 /// How a report is rendered.
 #[derive(Debug, Clone, Default)]
@@ -113,6 +113,51 @@ pub fn brief(disks: &[Disk], opts: &ReportOptions) -> String {
 }
 
 /// Full report in the style of CrystalDiskInfo's "Copy" output.
+/// "Thermal" lines of the full report: extra sensors, the drive's own limits and throttling.
+pub fn thermal_lines(log: &NvmeSmartLog, identify: Option<&NvmeIdentify>) -> Vec<(String, String)> {
+    let mut lines = Vec::new();
+    let sensors: Vec<String> = log
+        .sensor_temperatures()
+        .iter()
+        .map(|(n, c)| format!("#{n} {c} °C"))
+        .collect();
+    if !sensors.is_empty() {
+        lines.push(("Temp Sensors".into(), sensors.join(", ")));
+    }
+    if let Some(id) = identify {
+        let limit = |c: Option<i32>| c.map_or("----".to_string(), |c| format!("{c} °C"));
+        if id.warning_temperature_celsius.is_some() || id.critical_temperature_celsius.is_some() {
+            lines.push((
+                "Drive Temp Limits".into(),
+                format!(
+                    "warning {}, critical {}",
+                    limit(id.warning_temperature_celsius),
+                    limit(id.critical_temperature_celsius)
+                ),
+            ));
+        }
+    }
+    lines.push((
+        "Time Over Limits".into(),
+        format!(
+            "warning {} min, critical {} min",
+            thousands(log.warning_temperature_minutes.into()),
+            thousands(log.critical_temperature_minutes.into())
+        ),
+    ));
+    lines.push((
+        "Thermal Throttling".into(),
+        format!(
+            "light {}× ({}), heavy {}× ({})",
+            log.thermal_throttle_light_count,
+            duration_seconds(log.thermal_throttle_light_seconds.into()),
+            log.thermal_throttle_heavy_count,
+            duration_seconds(log.thermal_throttle_heavy_seconds.into())
+        ),
+    ));
+    lines
+}
+
 pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
     let p = Painter { color: opts.color };
     let mut out = String::new();
@@ -250,19 +295,12 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
                     a.display
                 );
             }
-            let sensors: Vec<String> = log
-                .temperature_sensors_kelvin
-                .iter()
-                .enumerate()
-                .filter_map(|(i, &k)| kelvin_to_celsius(k).map(|c| format!("#{} {c} °C", i + 1)))
-                .collect();
-            if !sensors.is_empty() {
-                let _ = writeln!(
-                    out,
-                    "\n  {:>18} : {}",
-                    "Temperature Sensors",
-                    sensors.join(", ")
-                );
+            let identify = match &d.smart {
+                Some(SmartData::Nvme { identify, .. }) => identify.as_ref(),
+                _ => None,
+            };
+            for (label, value) in thermal_lines(log, identify) {
+                let _ = writeln!(out, "  {label:>18} : {value}");
             }
         }
     }

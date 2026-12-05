@@ -16,10 +16,10 @@ enum HealthStatus: String, Decodable {
 
     var label: String {
         switch self {
-        case .good: return "Good"
-        case .caution: return "Caution"
-        case .bad: return "Bad"
-        case .unknown: return "Unknown"
+        case .good: return String(localized: "Good")
+        case .caution: return String(localized: "Caution")
+        case .bad: return String(localized: "Bad")
+        case .unknown: return String(localized: "Unknown")
         }
     }
 }
@@ -68,6 +68,9 @@ struct NvmeIdentify: Decodable {
     let serial: String
     let model: String
     let firmware: String
+    /// Manufacturer's warning / critical composite temperature (WCTEMP / CCTEMP), °C.
+    let warningTemperatureCelsius: Int?
+    let criticalTemperatureCelsius: Int?
 }
 
 struct NvmeSmartLog: Decodable, Equatable {
@@ -86,6 +89,20 @@ struct NvmeSmartLog: Decodable, Equatable {
     let mediaErrors: UInt64
     let errorLogEntries: UInt64
     let temperatureSensorsKelvin: [Int]
+    let warningTemperatureMinutes: UInt64?
+    let criticalTemperatureMinutes: UInt64?
+    let thermalThrottleLightCount: UInt64?
+    let thermalThrottleHeavyCount: UInt64?
+    let thermalThrottleLightSeconds: UInt64?
+    let thermalThrottleHeavySeconds: UInt64?
+
+    /// Extra sensors that report a plausible value, as (sensor number, °C).
+    var sensorTemperatures: [(number: Int, celsius: Int)] {
+        temperatureSensorsKelvin.enumerated().compactMap { index, kelvin in
+            guard kelvin > 0, kelvin - 273 <= 200 else { return nil }
+            return (index + 1, kelvin - 273)
+        }
+    }
 
     /// One NVMe data unit is 1000 blocks of 512 bytes.
     var bytesRead: UInt64 { dataUnitsRead.multipliedReportingOverflow(by: 512_000).partialValue }

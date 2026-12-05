@@ -20,11 +20,21 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 760, minHeight: 640)
+        .onAppear { _ = LaunchState.mainWindowAppeared() }
         .background(Palette.window)
         .toolbarBackground(Palette.window, for: .windowToolbar)
         .toolbar {
             ToolbarItem(placement: .status) {
                 StatusText()
+            }
+            if let version = store.availableUpdate {
+                ToolbarItem(placement: .primaryAction) {
+                    Link(destination: UpdateChecker.releasesPage) {
+                        Label("Version \(version) available", systemImage: "arrow.down.circle")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .help("Open the download page on GitHub")
+                }
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -77,7 +87,7 @@ private struct EmptyStateView: View {
             Image(systemName: "internaldrive")
                 .font(.system(size: 40))
                 .foregroundStyle(.secondary)
-            Text(message == nil ? "No physical drives found" : "Drives could not be read")
+            Text(message == nil ? LocalizedStringKey("No physical drives found") : LocalizedStringKey("Drives could not be read"))
                 .font(.headline)
             if let message {
                 Text(message).foregroundStyle(.secondary)

@@ -16,8 +16,8 @@ struct InfoGrid: View {
     private var connectionText: String {
         let location: String
         switch disk.internal {
-        case .some(true): location = " (internal)"
-        case .some(false): location = " (external)"
+        case .some(true): location = " " + String(localized: "(internal)")
+        case .some(false): location = " " + String(localized: "(external)")
         case .none: location = ""
         }
         return Format.interconnect(disk.interconnect) + location
@@ -47,11 +47,11 @@ struct InfoGrid: View {
             }
             GridRow {
                 Field(label: "Connection", value: connectionText)
-                Field(label: "Power On Count", value: log.map { "\(Format.number($0.powerCycles)) count" } ?? "----")
+                Field(label: "Power On Count", value: log.map { String(localized: "\(Format.number($0.powerCycles)) count") } ?? "----")
             }
             GridRow {
                 Field(label: "Drive", value: disk.bsdName.map { "/dev/\($0)" } ?? "----")
-                Field(label: "Power On Hours", value: log.map { "\(Format.number($0.powerOnHours)) hours" } ?? "----")
+                Field(label: "Power On Hours", value: log.map { String(localized: "\(Format.number($0.powerOnHours)) hours") } ?? "----")
             }
             GridRow {
                 Field(label: "Standard", value: disk.standard ?? "----")
@@ -67,7 +67,7 @@ struct InfoGrid: View {
 }
 
 private struct Field: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
 
     var body: some View {

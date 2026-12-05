@@ -33,19 +33,19 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             if let was = Self.rank(before.health.status),
                let now = Self.rank(disk.health.status),
                now > was {
-                let reason = disk.health.reasons.first.map { $0.prefix(1).uppercased() + $0.dropFirst() }
+                let reason = disk.health.reasons.first.map(CoreText.sentence)
                 post(
                     id: "health-\(disk.id)",
                     title: "\(name): \(disk.health.status.label)",
-                    body: reason ?? "Health changed from \(before.health.status.label) to \(disk.health.status.label)."
+                    body: reason ?? String(localized: "Health changed from \(before.health.status.label) to \(disk.health.status.label).")
                 )
             }
 
             if disk.health.temperatureStatus == .bad, before.health.temperatureStatus != .bad {
                 post(
                     id: "temperature-\(disk.id)",
-                    title: "\(name) is hot",
-                    body: "Temperature is \(Format.temperature(disk.health.temperatureCelsius)), at or above the alarm temperature."
+                    title: String(localized: "\(name) is hot"),
+                    body: String(localized: "Temperature is \(Format.temperature(disk.health.temperatureCelsius)), at or above the alarm temperature.")
                 )
             }
         }

@@ -1,0 +1,171 @@
+/* DiskInfoMac — Spanish (Español). Keys are the English texts used in the code. */
+
+/* Health status */
+"Good" = "Bueno";
+"Caution" = "Precaución";
+"Bad" = "Malo";
+"Unknown" = "Desconocido";
+
+/* Main window */
+"Health Status" = "Estado de salud";
+"Temperature" = "Temperatura";
+"Alarm %lld °C" = "Alarma %lld °C";
+"View" = "Vista";
+"Data Written" = "Datos escritos";
+"Thermal" = "Térmico";
+"No S.M.A.R.T. data" = "Sin datos S.M.A.R.T.";
+"This drive does not report health data to macOS." = "Esta unidad no informa datos de salud a macOS.";
+"Reading drives…" = "Leyendo unidades…";
+"Updated %@" = "Actualizado %@";
+"No physical drives found" = "No se encontraron unidades físicas";
+"Drives could not be read" = "No se pudieron leer las unidades";
+"Try again" = "Reintentar";
+"Copy Report" = "Copiar informe";
+"Refresh" = "Actualizar";
+"Copy a text report of all drives (⇧⌘C)" = "Copiar un informe de texto de todas las unidades (⇧⌘C)";
+"Read all drives again (⌘R)" = "Volver a leer todas las unidades (⌘R)";
+"Report copied" = "Informe copiado";
+
+/* Information grid */
+"Firmware" = "Firmware";
+"Serial Number" = "Número de serie";
+"Interface" = "Interfaz";
+"Connection" = "Conexión";
+"Drive" = "Unidad";
+"Standard" = "Estándar";
+"Features" = "Características";
+"Total Host Reads" = "Lecturas totales";
+"Total Host Writes" = "Escrituras totales";
+"Rotation Rate" = "Rotación";
+"Power On Count" = "Encendidos";
+"Power On Hours" = "Horas encendido";
+"%@ count" = "%@ veces";
+"%@ hours" = "%@ horas";
+"(internal)" = "(interna)";
+"(external)" = "(externa)";
+"Virtual" = "Virtual";
+"Other" = "Otra";
+
+/* S.M.A.R.T. table */
+"Attribute Name" = "Atributo";
+"Raw Value" = "Valor";
+"Critical Warning" = "Advertencia crítica";
+"Composite Temperature" = "Temperatura compuesta";
+"Available Spare" = "Reserva disponible";
+"Available Spare Threshold" = "Umbral de reserva disponible";
+"Percentage Used" = "Porcentaje usado";
+"Data Units Read" = "Unidades de datos leídas";
+"Data Units Written" = "Unidades de datos escritas";
+"Host Read Commands" = "Comandos de lectura";
+"Host Write Commands" = "Comandos de escritura";
+"Controller Busy Time" = "Tiempo de controlador ocupado";
+"Power Cycles" = "Ciclos de encendido";
+"Unsafe Shutdowns" = "Apagados inseguros";
+"Media and Data Integrity Errors" = "Errores de integridad de datos";
+"Number of Error Information Log Entries" = "Entradas en el registro de errores";
+
+/* Health reasons from the core */
+"available spare %@ %% is below the threshold of %@ %%" = "la reserva disponible (%@ %%) está por debajo del umbral de %@ %%";
+"available spare has reached the threshold of %@ %%" = "la reserva disponible ha llegado al umbral de %@ %%";
+"remaining life %@ %% is at or below %@ %%" = "la vida restante (%@ %%) es igual o inferior al %@ %%";
+"critical warning: %@" = "advertencia crítica: %@";
+"available spare below threshold" = "reserva disponible por debajo del umbral";
+"temperature outside safe range" = "temperatura fuera del rango seguro";
+"reliability degraded" = "fiabilidad degradada";
+"media placed in read-only mode" = "unidad en modo de solo lectura";
+"volatile memory backup failed" = "falló la copia de seguridad de la memoria volátil";
+"persistent memory region read-only" = "región de memoria persistente en solo lectura";
+"virtual NVMe controller" = "controlador NVMe virtual";
+"NVMe health data could not be read: %@" = "no se pudieron leer los datos de salud NVMe: %@";
+"macOS does not pass S.M.A.R.T. commands through USB bridges without a third-party driver" = "macOS no transmite comandos S.M.A.R.T. a través de adaptadores USB sin un driver de terceros";
+"virtual device (disk image) has no S.M.A.R.T. data" = "un dispositivo virtual (imagen de disco) no tiene datos S.M.A.R.T.";
+"the drive does not expose S.M.A.R.T. data to macOS" = "la unidad no ofrece datos S.M.A.R.T. a macOS";
+"ATA/SATA S.M.A.R.T. is detected but not supported yet (planned, see docs/ROADMAP.md)" = "se detectó S.M.A.R.T. ATA/SATA, pero aún no es compatible";
+
+/* History graphs */
+"Range" = "Periodo";
+"24 hours" = "24 horas";
+"7 days" = "7 días";
+"30 days" = "30 días";
+"Min %lld °C   Avg %lld °C   Max %lld °C" = "Mín %lld °C   Media %lld °C   Máx %lld °C";
+"Collecting temperature history" = "Recopilando historial de temperatura";
+"DiskInfoMac records a reading every time it refreshes. Keep it running (the menu bar item does this) to build up the graph." = "DiskInfoMac guarda una lectura en cada actualización. Mantenlo abierto (el icono de la barra de menús lo hace) para que el gráfico se vaya llenando.";
+"Written in %@: %@" = "Escrito en %@: %@";
+"Collecting write history" = "Recopilando historial de escritura";
+"DiskInfoMac compares the drive's total writes between refreshes. Bars appear after the second reading." = "DiskInfoMac compara las escrituras totales de la unidad entre actualizaciones. Las barras aparecen a partir de la segunda lectura.";
+
+/* Thermal */
+"Sensors" = "Sensores";
+"Composite" = "Compuesta";
+"Sensor %lld" = "Sensor %lld";
+"Other sensors" = "Otros sensores";
+"Not reported" = "No informado";
+"Drive temperature limits" = "Límites de temperatura de la unidad";
+"Warning" = "Advertencia";
+"Critical" = "Crítica";
+"Time above warning" = "Tiempo por encima de advertencia";
+"Time above critical" = "Tiempo por encima de crítica";
+"Thermal throttling" = "Reducción térmica";
+"Level 1 (light)" = "Nivel 1 (leve)";
+"Level 2 (heavy)" = "Nivel 2 (fuerte)";
+"%lld times, %@ in total" = "%lld veces, %@ en total";
+"Limits are set by the manufacturer. Throttling means the drive slowed itself down to cool off." = "Los límites los fija el fabricante. La reducción térmica significa que la unidad bajó su velocidad para enfriarse.";
+"This drive does not report thermal data." = "Esta unidad no informa datos térmicos.";
+
+/* Menus */
+"Disk" = "Disco";
+"Next Drive" = "Unidad siguiente";
+"Previous Drive" = "Unidad anterior";
+"Show Serial Numbers" = "Mostrar números de serie";
+"Open DiskInfoMac" = "Abrir DiskInfoMac";
+"Settings…" = "Ajustes…";
+"Quit DiskInfoMac" = "Salir de DiskInfoMac";
+"No drives" = "Sin unidades";
+
+/* Notifications */
+"Health changed from %@ to %@." = "La salud cambió de %@ a %@.";
+"%@ is hot" = "%@ está caliente";
+"Temperature is %@, at or above the alarm temperature." = "La temperatura es %@, igual o superior a la temperatura de alarma.";
+
+/* Settings */
+"Health" = "Salud";
+"Alarm temperature" = "Temperatura de alarma";
+"Caution when life is at or below" = "Precaución cuando la vida sea igual o menor a";
+"Defaults match CrystalDiskInfo: 60 °C for SSDs and 10 % remaining life." = "Los valores por defecto son los de CrystalDiskInfo: 60 °C para SSD y 10 % de vida restante.";
+"Alarm temperature per drive" = "Temperatura de alarma por unidad";
+"%lld °C (global)" = "%lld °C (general)";
+"Turn on a custom value for a drive that runs hotter or cooler than the rest, for example an external enclosure." = "Activa un valor propio para una unidad que funciona más caliente o más fría que el resto, por ejemplo una caja externa.";
+"Monitoring" = "Monitorización";
+"Refresh automatically" = "Actualizar automáticamente";
+"Never" = "Nunca";
+"Every minute" = "Cada minuto";
+"Every 5 minutes" = "Cada 5 minutos";
+"Every 10 minutes" = "Cada 10 minutos";
+"Every 30 minutes" = "Cada 30 minutos";
+"Every hour" = "Cada hora";
+"Open at login, in the menu bar only" = "Abrir al iniciar sesión, solo en la barra de menús";
+"Show in menu bar" = "Mostrar en la barra de menús";
+"Notify when a drive gets worse" = "Avisar cuando una unidad empeore";
+"With the menu bar item on, DiskInfoMac keeps checking your drives after you close its window. Open at login starts it quietly in the menu bar, with no window or Dock icon." = "Con el icono de la barra de menús activado, DiskInfoMac sigue vigilando tus unidades aunque cierres la ventana. «Abrir al iniciar sesión» lo arranca en segundo plano en la barra de menús, sin ventana ni icono en el Dock.";
+"Display" = "Pantalla";
+"Language" = "Idioma";
+"System" = "Sistema";
+"Restart DiskInfoMac to change the language." = "Reinicia DiskInfoMac para cambiar el idioma.";
+"Restart Now" = "Reiniciar ahora";
+"Appearance" = "Apariencia";
+"Light" = "Claro";
+"Dark" = "Oscuro";
+"Show serial numbers" = "Mostrar números de serie";
+"Show disk images and empty card readers" = "Mostrar imágenes de disco y lectores de tarjetas vacíos";
+"History" = "Historial";
+"Temperature history" = "Historial de temperatura";
+"Clear…" = "Borrar…";
+"Readings stay on this Mac for 30 days. Drives are identified by a hash, never by serial number." = "Las lecturas se guardan en este Mac durante 30 días. Las unidades se identifican con un hash, nunca con el número de serie.";
+"Clear temperature history for all drives?" = "¿Borrar el historial de todas las unidades?";
+"Clear History" = "Borrar historial";
+
+/* Updates */
+"Version %@ available" = "Versión %@ disponible";
+"Version %@ available…" = "Versión %@ disponible…";
+"Open the download page on GitHub" = "Abrir la página de descarga en GitHub";
+"Check for new versions" = "Buscar nuevas versiones";

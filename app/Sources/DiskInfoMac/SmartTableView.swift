@@ -19,7 +19,7 @@ struct SmartTableView: View {
             }
             .width(34)
             TableColumn("Attribute Name") { attribute in
-                Text(attribute.name)
+                Text(CoreText.translate(attribute.name))
             }
             .width(min: 200, ideal: 290)
             TableColumn("Raw Value") { attribute in

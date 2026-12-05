@@ -54,6 +54,14 @@ enum Format {
         numberFormatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 
+    /// Short duration such as "0 s", "1 min 35 s" or "2 h 05 min".
+    static func duration(seconds: UInt64) -> String {
+        let h = seconds / 3600, m = (seconds % 3600) / 60, s = seconds % 60
+        if h > 0 { return "\(h) h " + String(format: "%02d", m) + " min" }
+        if m > 0 { return "\(m) min \(s) s" }
+        return "\(s) s"
+    }
+
     static func temperature(_ celsius: Int?) -> String {
         celsius.map { "\($0) °C" } ?? "-- °C"
     }
@@ -70,8 +78,8 @@ enum Format {
         case "sata": return "SATA"
         case "usb": return "USB"
         case "thunderbolt": return "Thunderbolt"
-        case "virtual": return "Virtual"
-        default: return "Other"
+        case "virtual": return String(localized: "Virtual")
+        default: return String(localized: "Other")
         }
     }
 

@@ -22,9 +22,10 @@ information on one clear screen, for free.
 | Phase | What | Status |
 |---|---|---|
 | 1 | Rust engine + `diskinfo` command-line tool (NVMe) | ✅ Working |
-| 2 | ATA/SATA S.M.A.R.T. (Intel Macs, SATA enclosures) | Planned |
+| 2 | More NVMe data (sensors, thermal limits, throttling) | ✅ Sensors and throttling done; error log planned |
 | 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | ✅ Released (see [Download](#download)) |
 | 4 | Menu bar temperature, alerts, history | ✅ Menu bar, alerts, history graphs, per-drive alarm |
+| 5 | Everyday use: open at login, Spanish, update notice | ✅ Done |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 
@@ -35,7 +36,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 | Apple Silicon internal SSD | ✅ | Through Apple's NVMe SMART interface in IOKit |
 | NVMe SSD in a Thunderbolt / USB4 enclosure | ✅ usually | Shown as "PCI Express (external)" |
 | Internal NVMe SSD in Intel Macs | ✅ | Same interface as above |
-| SATA drives (older Intel Macs) | ⏳ phase 2 | Detected, not decoded yet |
+| SATA drives (older Intel Macs) | ❌ not planned | Detected and listed, without health data |
 | USB drives and USB-SATA/NVMe bridges | ❌ usually not | macOS does not pass S.M.A.R.T. commands through USB without a third-party kernel driver |
 | Disk images, network volumes | ❌ | No physical drive behind them |
 
@@ -169,6 +170,17 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
 * A **per-drive alarm temperature** (Settings > Alarm temperature per drive), for example a
   lower one for an external enclosure. The drive's temperature tile then shows its alarm.
   Copy Report and the `diskinfo` command use the global alarm temperature.
+* A **Thermal** view with every temperature the drive reports: all of its sensors, the
+  manufacturer's own warning and critical limits, time spent above them, and how often and
+  how long the drive throttled itself to cool down.
+* **English and Spanish.** By default the app follows the macOS language; Settings > Display >
+  Language can force one (applies after a restart). Copy Report and the `diskinfo` command stay
+  in English.
+* **Open at login** (off by default, Settings > Monitoring): DiskInfoMac then starts quietly
+  in the menu bar, with no window and no Dock icon.
+* **New version notice.** A few seconds after launch, at most once a day, the app asks GitHub
+  for the latest release number and shows a link if there is a newer one. It downloads and
+  installs nothing, never delays the window, and can be turned off in Settings.
 * **Light and dark mode.** By default the app follows macOS (System Settings > Appearance), just
   as CrystalDiskInfo follows Windows; Settings > Display can force Light or Dark. Light mode uses
   a soft gray window with white, outlined fields, close to CrystalDiskInfo's default look.
