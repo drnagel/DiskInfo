@@ -41,6 +41,20 @@ enum CoreBridge {
         return envelope.disks ?? []
     }
 
+    /// Scans all drives and returns the plain-text report (same as `diskinfo --no-color`).
+    static func report(includeVirtual: Bool, alarmTemperature: Int, lifeCaution: Int, showSerial: Bool) -> String {
+        guard let pointer = diskinfo_scan_report(
+            includeVirtual,
+            Int32(clamping: alarmTemperature),
+            UInt8(clamping: lifeCaution),
+            showSerial
+        ) else {
+            return "DiskInfoMac: the disk scanner returned no data.\n"
+        }
+        defer { diskinfo_string_free(pointer) }
+        return String(cString: pointer)
+    }
+
     static var coreVersion: String {
         String(cString: diskinfo_core_version())
     }

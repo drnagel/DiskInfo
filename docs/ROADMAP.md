@@ -16,7 +16,7 @@
 - [ ] Detect Thunderbolt vs. USB4 enclosures more precisely
 - [ ] Investigate USB bridges that expose pass-through without a kernel extension
 
-## Phase 3 — macOS app (SwiftUI) 🚧
+## Phase 3 — macOS app (SwiftUI) ✅
 
 - [x] Rust ↔ Swift bridge (`diskinfo-ffi`: C ABI returning JSON)
 - [x] CrystalDiskInfo-style main window: drive tabs with status and temperature, large
@@ -28,12 +28,12 @@
 - [x] Universal binary (Apple Silicon + Intel)
 - [x] GitHub release workflow (`DiskInfoMac.zip` + SHA-256 on every `v*` tag)
 - [ ] Developer ID signing and notarization, Homebrew cask
-- [ ] "Copy report" (text, like CrystalDiskInfo's Edit > Copy)
+- [x] "Copy Report" (text, like CrystalDiskInfo's Edit > Copy), shared with the CLI
 
-## Phase 4 — monitoring
+## Phase 4 — monitoring 🚧
 
-- [ ] Menu bar item with temperature and health color
-- [ ] Notifications when health or temperature changes
+- [x] Menu bar item with temperature and health color; keeps monitoring with the window closed
+- [x] Notifications when health drops or the temperature reaches the alarm
 - [ ] Temperature and written-data history graphs
 - [ ] Per-drive thresholds
 

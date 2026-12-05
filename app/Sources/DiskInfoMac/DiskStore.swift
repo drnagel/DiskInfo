@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SwiftUI
 
@@ -8,6 +9,8 @@ enum Prefs {
     static let alarmTemperature = "alarmTemperature"
     static let lifeCaution = "lifeCautionPercent"
     static let refreshMinutes = "autoRefreshMinutes"
+    static let showMenuBar = "showMenuBarItem"
+    static let notifications = "notifyOnChanges"
 
     static func registerDefaults() {
         UserDefaults.standard.register(defaults: [
@@ -16,6 +19,8 @@ enum Prefs {
             alarmTemperature: 60, // CrystalDiskInfo SSD default
             lifeCaution: 10, // CrystalDiskInfo default
             refreshMinutes: 10, // CrystalDiskInfo default
+            showMenuBar: true,
+            notifications: true,
         ])
     }
 }
@@ -28,30 +33,63 @@ final class DiskStore: ObservableObject {
     @Published private(set) var errorMessage: String?
     @Published private(set) var isScanning = false
     @Published private(set) var lastUpdated: Date?
+    /// Short confirmation shown in the toolbar, e.g. "Report copied".
+    @Published private(set) var notice: String?
 
     private var timer: Timer?
+    private var noticeTask: Task<Void, Never>?
 
     var selectedDisk: Disk? {
         disks.first { $0.id == selectedID } ?? disks.first
     }
 
+    /// Worst state across all drives, counting health and temperature.
+    var overallStatus: HealthStatus {
+        let states = disks.flatMap { [$0.health.status, $0.health.temperatureStatus] }
+        if states.contains(.bad) { return .bad }
+        if states.contains(.caution) { return .caution }
+        if states.contains(.good) { return .good }
+        return .unknown
+    }
+
+    /// Highest reported temperature, for the menu bar.
+    var hottestTemperature: Int? {
+        disks.compactMap(\.health.temperatureCelsius).max()
+    }
+
     init() {
         Prefs.registerDefaults()
+        if UserDefaults.standard.bool(forKey: Prefs.notifications) {
+            Notifier.shared.requestAuthorization()
+        }
         refresh()
         rescheduleTimer()
+    }
+
+    private struct ScanSettings {
+        let includeVirtual: Bool
+        let alarm: Int
+        let life: Int
+        let showSerial: Bool
+    }
+
+    private var settings: ScanSettings {
+        let d = UserDefaults.standard
+        return ScanSettings(
+            includeVirtual: d.bool(forKey: Prefs.includeVirtual),
+            alarm: d.integer(forKey: Prefs.alarmTemperature),
+            life: d.integer(forKey: Prefs.lifeCaution),
+            showSerial: d.bool(forKey: Prefs.showSerial)
+        )
     }
 
     func refresh() {
         guard !isScanning else { return }
         isScanning = true
-        let defaults = UserDefaults.standard
-        let includeVirtual = defaults.bool(forKey: Prefs.includeVirtual)
-        let alarm = defaults.integer(forKey: Prefs.alarmTemperature)
-        let life = defaults.integer(forKey: Prefs.lifeCaution)
-
+        let s = settings
         Task.detached(priority: .userInitiated) {
             let result = Result {
-                try CoreBridge.scan(includeVirtual: includeVirtual, alarmTemperature: alarm, lifeCaution: life)
+                try CoreBridge.scan(includeVirtual: s.includeVirtual, alarmTemperature: s.alarm, lifeCaution: s.life)
             }
             await MainActor.run {
                 self.apply(result)
@@ -63,14 +101,45 @@ final class DiskStore: ObservableObject {
         isScanning = false
         lastUpdated = Date()
         switch result {
-        case .success(let disks):
+        case .success(let newDisks):
             errorMessage = nil
-            self.disks = disks
-            if selectedID == nil || !disks.contains(where: { $0.id == selectedID }) {
-                selectedID = disks.first?.id
+            if UserDefaults.standard.bool(forKey: Prefs.notifications), !disks.isEmpty {
+                Notifier.shared.notifyChanges(from: disks, to: newDisks)
+            }
+            disks = newDisks
+            if selectedID == nil || !newDisks.contains(where: { $0.id == selectedID }) {
+                selectedID = newDisks.first?.id
             }
         case .failure(let error):
             errorMessage = error.localizedDescription
+        }
+    }
+
+    /// Copies the full text report of all drives to the clipboard.
+    func copyReport() {
+        let s = settings
+        Task.detached(priority: .userInitiated) {
+            let text = CoreBridge.report(
+                includeVirtual: s.includeVirtual,
+                alarmTemperature: s.alarm,
+                lifeCaution: s.life,
+                showSerial: s.showSerial
+            )
+            await MainActor.run {
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString(text, forType: .string)
+                self.show(notice: "Report copied")
+            }
+        }
+    }
+
+    private func show(notice text: String) {
+        notice = text
+        noticeTask?.cancel()
+        noticeTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if !Task.isCancelled { self.notice = nil }
         }
     }
 

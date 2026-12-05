@@ -29,7 +29,19 @@ char *diskinfo_scan_json(bool include_virtual,
                          int32_t alarm_temperature_celsius,
                          uint8_t life_caution_percent);
 
-/* Frees a string returned by diskinfo_scan_json(). NULL is allowed. */
+/*
+ * Scans all drives and returns the plain-text report (as `diskinfo --no-color`
+ * prints it), for "Copy Report". Serial numbers are masked unless show_serial.
+ * Same threshold rules as diskinfo_scan_json(). Never NULL; free with
+ * diskinfo_string_free().
+ */
+char *diskinfo_scan_report(bool include_virtual,
+                           int32_t alarm_temperature_celsius,
+                           uint8_t life_caution_percent,
+                           bool show_serial);
+
+/* Frees a string returned by diskinfo_scan_json() or diskinfo_scan_report().
+ * NULL is allowed. */
 void diskinfo_string_free(char *s);
 
 /* Version of the Rust core. Static string: do not free. */

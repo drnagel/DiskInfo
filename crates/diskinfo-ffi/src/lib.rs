@@ -11,6 +11,7 @@
 use std::ffi::{c_char, CString};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
+use diskinfo_core::report::{self, ReportOptions};
 use diskinfo_core::{scan, Disk, ScanOptions, Thresholds};
 use serde::Serialize;
 
@@ -69,6 +70,47 @@ fn into_c_string(s: String) -> *mut c_char {
         .into_raw()
 }
 
+/// Applies the CrystalDiskInfo defaults for out-of-range values.
+fn effective_thresholds(alarm_temperature_celsius: i32, life_caution_percent: u8) -> (i32, u8) {
+    let alarm = if alarm_temperature_celsius > 0 {
+        alarm_temperature_celsius
+    } else {
+        Thresholds::SSD.alarm_temperature_celsius
+    };
+    let life = if life_caution_percent > 0 {
+        life_caution_percent
+    } else {
+        Thresholds::SSD.life_caution_percent
+    };
+    (alarm, life)
+}
+
+/// Scans all drives and returns the plain-text report (same as `diskinfo --no-color`).
+pub fn scan_report(
+    include_virtual: bool,
+    alarm_temperature_celsius: i32,
+    life_caution_percent: u8,
+    show_serial: bool,
+) -> String {
+    let opts = ScanOptions {
+        include_virtual,
+        thresholds: Thresholds {
+            alarm_temperature_celsius,
+            life_caution_percent,
+        },
+    };
+    let report_opts = ReportOptions {
+        color: false,
+        show_serial,
+        serial_hint: None,
+    };
+    match catch_unwind(AssertUnwindSafe(|| scan(&opts))) {
+        Ok(Ok(disks)) => report::full(&disks, &report_opts),
+        Ok(Err(e)) => format!("DiskInfoMac: drives could not be read: {e}\n"),
+        Err(_) => "DiskInfoMac: internal error while scanning drives\n".to_string(),
+    }
+}
+
 /// Scans all drives and returns a UTF-8 JSON document.
 ///
 /// Pass `alarm_temperature_celsius <= 0` or `life_caution_percent == 0` to use the
@@ -80,23 +122,29 @@ pub extern "C" fn diskinfo_scan_json(
     alarm_temperature_celsius: i32,
     life_caution_percent: u8,
 ) -> *mut c_char {
-    let alarm = if alarm_temperature_celsius > 0 {
-        alarm_temperature_celsius
-    } else {
-        Thresholds::SSD.alarm_temperature_celsius
-    };
-    let life = if life_caution_percent > 0 {
-        life_caution_percent
-    } else {
-        Thresholds::SSD.life_caution_percent
-    };
+    let (alarm, life) = effective_thresholds(alarm_temperature_celsius, life_caution_percent);
     into_c_string(scan_json(include_virtual, alarm, life))
+}
+
+/// Scans all drives and returns the plain-text report used by "Copy Report".
+/// Serial numbers are masked unless `show_serial` is true. Same threshold rules and
+/// ownership as [`diskinfo_scan_json`]. Never returns NULL.
+#[no_mangle]
+pub extern "C" fn diskinfo_scan_report(
+    include_virtual: bool,
+    alarm_temperature_celsius: i32,
+    life_caution_percent: u8,
+    show_serial: bool,
+) -> *mut c_char {
+    let (alarm, life) = effective_thresholds(alarm_temperature_celsius, life_caution_percent);
+    into_c_string(scan_report(include_virtual, alarm, life, show_serial))
 }
 
 /// Frees a string returned by this library. Passing NULL is allowed.
 ///
 /// # Safety
-/// `s` must be NULL or a pointer previously returned by `diskinfo_scan_json`,
+/// `s` must be NULL or a pointer previously returned by `diskinfo_scan_json` or
+/// `diskinfo_scan_report`,
 /// and must not be used afterwards.
 #[no_mangle]
 pub unsafe extern "C" fn diskinfo_string_free(s: *mut c_char) {
@@ -142,6 +190,26 @@ mod tests {
         unsafe { diskinfo_string_free(p) };
         let v: serde_json::Value = serde_json::from_str(&s).unwrap();
         assert_eq!(v["schema_version"], SCHEMA_VERSION);
+    }
+
+    #[test]
+    fn report_is_plain_text() {
+        let p = diskinfo_scan_report(false, 0, 0, false);
+        assert!(!p.is_null());
+        let s = unsafe { std::ffi::CStr::from_ptr(p) }
+            .to_str()
+            .unwrap()
+            .to_owned();
+        unsafe { diskinfo_string_free(p) };
+        assert!(s.starts_with("DiskInfoMac"));
+        assert!(!s.contains('\x1b'));
+    }
+
+    #[test]
+    fn defaults_apply_to_out_of_range_thresholds() {
+        assert_eq!(effective_thresholds(0, 0), (60, 10));
+        assert_eq!(effective_thresholds(-5, 0), (60, 10));
+        assert_eq!(effective_thresholds(55, 20), (55, 20));
     }
 
     #[test]

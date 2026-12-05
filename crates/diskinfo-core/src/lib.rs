@@ -19,6 +19,7 @@ pub mod format;
 pub mod health;
 pub mod model;
 pub mod nvme;
+pub mod report;
 
 #[cfg(target_os = "macos")]
 mod macos;

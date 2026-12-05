@@ -6,6 +6,7 @@ struct DiskInfoMacApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = DiskStore()
     @AppStorage(Prefs.showSerial) private var showSerial = false
+    @AppStorage(Prefs.showMenuBar) private var showMenuBar = true
 
     var body: some Scene {
         Window("DiskInfoMac", id: "main") {
@@ -15,6 +16,11 @@ struct DiskInfoMacApp: App {
         .defaultSize(width: 860, height: 880)
         .commands {
             CommandGroup(replacing: .newItem) {}
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Copy Report") { store.copyReport() }
+                    .keyboardShortcut("c", modifiers: [.command, .shift])
+            }
             CommandMenu("Disk") {
                 Button("Refresh") { store.refresh() }
                     .keyboardShortcut("r")
@@ -28,6 +34,13 @@ struct DiskInfoMacApp: App {
             }
         }
 
+        MenuBarExtra(isInserted: $showMenuBar) {
+            MenuBarMenu(store: store)
+        } label: {
+            MenuBarLabel(store: store)
+        }
+        .menuBarExtraStyle(.menu)
+
         Settings {
             SettingsView()
                 .environmentObject(store)
@@ -36,7 +49,9 @@ struct DiskInfoMacApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// With the menu bar item on, DiskInfoMac keeps monitoring after its window closes,
+    /// like CrystalDiskInfo in the system tray. Without it, closing the window quits.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        !UserDefaults.standard.bool(forKey: Prefs.showMenuBar)
     }
 }

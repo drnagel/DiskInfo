@@ -26,6 +26,15 @@ struct ContentView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
+                    store.copyReport()
+                } label: {
+                    Label("Copy Report", systemImage: "doc.on.doc")
+                }
+                .help("Copy a text report of all drives (⇧⌘C)")
+                .disabled(store.disks.isEmpty)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button {
                     store.refresh()
                 } label: {
                     Label("Refresh", systemImage: "arrow.clockwise")
@@ -42,7 +51,9 @@ private struct StatusText: View {
 
     var body: some View {
         Group {
-            if store.isScanning {
+            if let notice = store.notice {
+                Label(notice, systemImage: "checkmark.circle")
+            } else if store.isScanning {
                 Text("Reading drives…")
             } else if let error = store.errorMessage {
                 Label(error, systemImage: "exclamationmark.triangle")

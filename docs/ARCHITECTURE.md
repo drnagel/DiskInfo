@@ -25,13 +25,14 @@ the app always show the same verdict.
 
 ## Rust ↔ Swift bridge
 
-The app talks to the core through three C functions declared in
+The app talks to the core through four C functions declared in
 `crates/diskinfo-ffi/include/diskinfo.h`:
 
 | Function | Purpose |
 |---|---|
 | `diskinfo_scan_json(include_virtual, alarm_temp, life_caution)` | Scans and returns a JSON document (never NULL) |
-| `diskinfo_string_free(char *)` | Frees that string |
+| `diskinfo_scan_report(include_virtual, alarm_temp, life_caution, show_serial)` | Scans and returns the plain-text report ("Copy Report") |
+| `diskinfo_string_free(char *)` | Frees either string |
 | `diskinfo_core_version()` | Static version string |
 
 The JSON is an envelope `{ "schema_version": 1, "core_version": "…", "disks": [...] }` (or
@@ -41,7 +42,7 @@ side (`app/Sources/DiskInfoMac/Models.swift`) decodes it with `Codable` and
 
 Why JSON over a C ABI instead of a binding generator such as UniFFI:
 
-* the boundary is three functions, so there is no generated code to keep in sync;
+* the boundary is four functions, so there is no generated code to keep in sync;
 * the core can add fields without breaking older app builds (unknown keys are ignored);
 * the same JSON is already a public, tested output of the CLI.
 

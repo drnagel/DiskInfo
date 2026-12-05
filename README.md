@@ -23,8 +23,8 @@ information on one clear screen, for free.
 |---|---|---|
 | 1 | Rust engine + `diskinfo` command-line tool (NVMe) | ✅ Working |
 | 2 | ATA/SATA S.M.A.R.T. (Intel Macs, SATA enclosures) | Planned |
-| 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | 🚧 First version working (build from source) |
-| 4 | Menu bar temperature, alerts, history | Planned |
+| 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | ✅ Released (see [Download](#download)) |
+| 4 | Menu bar temperature, alerts, history | 🚧 Menu bar and alerts done; history planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
 
@@ -140,6 +140,14 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
 * A plain-language explanation whenever a drive is not "Good".
 * Automatic refresh (every 10 minutes by default, like CrystalDiskInfo), **⌘R** to refresh
   now, **⌘[** / **⌘]** to switch drives, and a Settings window for thresholds.
+* **Copy Report** (**⇧⌘C** or the toolbar button) puts a text report of every drive on the
+  clipboard, the same text the `diskinfo` command prints, with serials masked unless you turned
+  them on.
+* A **menu bar item** with a dot in the worst status color and the highest temperature. Its menu
+  lists every drive. While it is on, DiskInfoMac keeps checking your drives after you close the
+  window, like CrystalDiskInfo in the Windows tray.
+* **Notifications** when a drive gets worse: its health drops (Good → Caution → Bad) or it reaches
+  the alarm temperature. Both can be turned off in Settings.
 * Light and dark mode, native macOS controls.
 
 ### Download

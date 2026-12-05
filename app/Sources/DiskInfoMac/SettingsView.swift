@@ -7,6 +7,8 @@ struct SettingsView: View {
     @AppStorage(Prefs.refreshMinutes) private var refreshMinutes = 10
     @AppStorage(Prefs.showSerial) private var showSerial = false
     @AppStorage(Prefs.includeVirtual) private var includeVirtual = false
+    @AppStorage(Prefs.showMenuBar) private var showMenuBar = true
+    @AppStorage(Prefs.notifications) private var notifications = true
 
     var body: some View {
         Form {
@@ -21,7 +23,7 @@ struct SettingsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Section("Updates") {
+            Section("Monitoring") {
                 Picker("Refresh automatically", selection: $refreshMinutes) {
                     Text("Never").tag(0)
                     Text("Every minute").tag(1)
@@ -30,6 +32,11 @@ struct SettingsView: View {
                     Text("Every 30 minutes").tag(30)
                     Text("Every hour").tag(60)
                 }
+                Toggle("Show in menu bar", isOn: $showMenuBar)
+                Toggle("Notify when a drive gets worse", isOn: $notifications)
+                Text("With the menu bar item on, DiskInfoMac keeps checking your drives after you close its window.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
             }
             Section("Display") {
                 Toggle("Show serial numbers", isOn: $showSerial)
@@ -42,5 +49,8 @@ struct SettingsView: View {
         .onChange(of: lifeCaution) { _ in store.refresh() }
         .onChange(of: includeVirtual) { _ in store.refresh() }
         .onChange(of: refreshMinutes) { _ in store.rescheduleTimer() }
+        .onChange(of: notifications) { enabled in
+            if enabled { Notifier.shared.requestAuthorization() }
+        }
     }
 }
