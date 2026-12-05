@@ -1,0 +1,19 @@
+[package]
+name = "diskinfo-ffi"
+description = "C ABI for diskinfo-core, used by the DiskInfoMac SwiftUI app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "diskinfo_ffi"
+# Static only: if a dylib were also built, the linker would prefer it and the app
+# would need to ship it separately.
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+diskinfo-core = { path = "../diskinfo-core" }
+serde.workspace = true
+serde_json.workspace = true

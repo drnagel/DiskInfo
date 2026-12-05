@@ -1,0 +1,5 @@
+module CDiskInfo [system] {
+    header "../../../crates/diskinfo-ffi/include/diskinfo.h"
+    link "diskinfo_ffi"
+    export *
+}

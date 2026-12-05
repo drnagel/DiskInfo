@@ -2,9 +2,13 @@
 
 ```text
 ┌────────────────────────────┐   ┌──────────────────────────────┐
-│ diskinfo-cli (`diskinfo`)  │   │ SwiftUI app (phase 3)        │
-│ text / JSON reports        │   │ via UniFFI bindings          │
+│ diskinfo-cli (`diskinfo`)  │   │ SwiftUI app (app/)           │
+│ text / JSON reports        │   │ decodes JSON with Codable    │
 └─────────────┬──────────────┘   └───────────────┬──────────────┘
+              │                  ┌───────────────┴──────────────┐
+              │                  │ diskinfo-ffi (static lib)    │
+              │                  │ C ABI: diskinfo_scan_json()  │
+              │                  └───────────────┬──────────────┘
               └───────────────┬──────────────────┘
                  ┌────────────┴─────────────┐
                  │ diskinfo-core            │
@@ -17,7 +21,45 @@
 ```
 
 All logic lives in `diskinfo-core`. Front ends only format what it returns, so the CLI and
-the future app always show the same verdict.
+the app always show the same verdict.
+
+## Rust ↔ Swift bridge
+
+The app talks to the core through three C functions declared in
+`crates/diskinfo-ffi/include/diskinfo.h`:
+
+| Function | Purpose |
+|---|---|
+| `diskinfo_scan_json(include_virtual, alarm_temp, life_caution)` | Scans and returns a JSON document (never NULL) |
+| `diskinfo_string_free(char *)` | Frees that string |
+| `diskinfo_core_version()` | Static version string |
+
+The JSON is an envelope `{ "schema_version": 1, "core_version": "…", "disks": [...] }` (or
+`"error"` instead of `"disks"`). Each disk is exactly what `diskinfo --json` prints. The Swift
+side (`app/Sources/DiskInfoMac/Models.swift`) decodes it with `Codable` and
+`.convertFromSnakeCase`.
+
+Why JSON over a C ABI instead of a binding generator such as UniFFI:
+
+* the boundary is three functions, so there is no generated code to keep in sync;
+* the core can add fields without breaking older app builds (unknown keys are ignored);
+* the same JSON is already a public, tested output of the CLI.
+
+The scan runs on a background task in the app; panics in the core are caught at the boundary
+and returned as an `error` envelope.
+
+## App build
+
+`scripts/build-app.sh`:
+
+1. `cargo build --release -p diskinfo-ffi` builds `libdiskinfo_ffi.a` (static only, so no
+   dylib has to ship inside the app).
+2. `swift build` compiles `app/`. The `CDiskInfo` system-library module maps the C header
+   and links `diskinfo_ffi`. The script passes the library path with `-Xlinker -L…`.
+3. The binary, `Info.plist` and an icon drawn by `scripts/make-icon.swift` are assembled
+   into `dist/DiskInfoMac.app`, which is signed ad hoc.
+
+No Xcode project is involved. Contributors only need Swift and Cargo.
 
 ## Data flow
 

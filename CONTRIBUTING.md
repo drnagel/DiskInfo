@@ -15,9 +15,15 @@ cargo build
 cargo test
 cargo fmt --all
 cargo clippy --all-targets -- -D warnings
+
+# The app (Rust core + SwiftUI) -> dist/DiskInfoMac.app
+scripts/build-app.sh
 ```
 
-CI runs the same checks on every pull request.
+CI runs the same checks, and builds the app, on every pull request.
+
+App code lives in `app/Sources/DiskInfoMac/`. The views only display what the core returns;
+put new logic in `diskinfo-core` so the CLI gets it too.
 
 ## Guidelines
 

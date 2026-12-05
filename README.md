@@ -23,7 +23,7 @@ information on one clear screen, for free.
 |---|---|---|
 | 1 | Rust engine + `diskinfo` command-line tool (NVMe) | ✅ Working |
 | 2 | ATA/SATA S.M.A.R.T. (Intel Macs, SATA enclosures) | Planned |
-| 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | Planned |
+| 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | 🚧 First version working (build from source) |
 | 4 | Menu bar temperature, alerts, history | Planned |
 
 See [docs/ROADMAP.md](docs/ROADMAP.md) for details.
@@ -127,16 +127,43 @@ Temperature is rated separately: **Bad** at or above 60 °C (configurable), othe
 The full rules, with the reasoning and source references, are in
 [docs/HEALTH_RULES.md](docs/HEALTH_RULES.md).
 
+## The app
+
+The DiskInfoMac app shows the same data in a single window laid out like CrystalDiskInfo:
+
+* **Drive tabs** along the top, one per drive, each with its status color, status word,
+  temperature and device name, so all drives can be checked at a glance.
+* Large **Health Status** and **Temperature** tiles in green, yellow, red or gray.
+* An **information grid**: firmware, serial number (masked unless you turn it on), interface,
+  connection, standard, features, total reads and writes, power-on count and hours.
+* The **S.M.A.R.T. table** with a status dot per attribute.
+* A plain-language explanation whenever a drive is not "Good".
+* Automatic refresh (every 10 minutes by default, like CrystalDiskInfo), **⌘R** to refresh
+  now, **⌘[** / **⌘]** to switch drives, and a Settings window for thresholds.
+* Light and dark mode, native macOS controls.
+
+There are no downloadable releases yet; build the app as shown below.
+
 ## Building from source
 
-Requirements: macOS 12 or later, and a Rust toolchain (1.80+) from <https://rustup.rs>.
+Requirements: macOS 13 or later, a Rust toolchain (1.80+) from <https://rustup.rs>, and
+the Xcode command-line tools (for Swift and the app).
 
 ```bash
 git clone https://github.com/drnagel/DiskInfoMac.git
 cd DiskInfoMac
+
+# The app -> dist/DiskInfoMac.app
+scripts/build-app.sh
+open dist/DiskInfoMac.app
+
+# The command-line tool -> target/release/diskinfo
 cargo build --release
 ./target/release/diskinfo
 ```
+
+The app is signed ad hoc, which is enough to run it on the Mac that built it. To keep it,
+drag `dist/DiskInfoMac.app` to `/Applications`.
 
 To install the command into `~/.cargo/bin`:
 
@@ -156,14 +183,18 @@ cargo test
 crates/
   diskinfo-core/   Library: IOKit access, NVMe parsing, health rules (no UI)
   diskinfo-cli/    The `diskinfo` command
+  diskinfo-ffi/    C interface (static library + header) used by the app
+app/               SwiftUI app (Swift package)
+scripts/
+  build-app.sh     Builds and bundles dist/DiskInfoMac.app
+  make-icon.swift  Draws the app icon from code
 docs/
   ARCHITECTURE.md  How the pieces fit and how IOKit is used
   HEALTH_RULES.md  Exact health rules and where they come from
   ROADMAP.md       Planned phases
 ```
 
-The GUI (phase 3) will be a SwiftUI app that calls `diskinfo-core` through
-[UniFFI](https://mozilla.github.io/uniffi-rs/), so the CLI and the app always agree.
+The CLI and the app call the same Rust core, so they always show the same verdict.
 
 ## Contributing
 
