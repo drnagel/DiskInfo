@@ -1,0 +1,18 @@
+[package]
+name = "diskinfo-core"
+description = "Disk health (S.M.A.R.T.) reading and evaluation for macOS, used by DiskInfoMac"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation = "0.10"
+core-foundation-sys = "0.8"
+
+[dev-dependencies]
+serde_json.workspace = true
