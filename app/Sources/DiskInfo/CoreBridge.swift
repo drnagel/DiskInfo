@@ -49,7 +49,7 @@ enum CoreBridge {
             UInt8(clamping: lifeCaution),
             showSerial
         ) else {
-            return "DiskInfoMac: the disk scanner returned no data.\n"
+            return "DiskInfo: the disk scanner returned no data.\n"
         }
         defer { diskinfo_string_free(pointer) }
         return String(cString: pointer)

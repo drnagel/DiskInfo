@@ -1,4 +1,4 @@
-/* DiskInfoMac — Spanish (Español). Keys are the English texts used in the code. */
+/* DiskInfo — Spanish (Español). Keys are the English texts used in the code. */
 
 /* Health status */
 "Good" = "Bueno";
@@ -89,10 +89,10 @@
 "30 days" = "30 días";
 "Min %lld °C   Avg %lld °C   Max %lld °C" = "Mín %lld °C   Media %lld °C   Máx %lld °C";
 "Collecting temperature history" = "Recopilando historial de temperatura";
-"DiskInfoMac records a reading every time it refreshes. Keep it running (the menu bar item does this) to build up the graph." = "DiskInfoMac guarda una lectura en cada actualización. Mantenlo abierto (el icono de la barra de menús lo hace) para que el gráfico se vaya llenando.";
+"DiskInfo records a reading every time it refreshes. Keep it running (the menu bar item does this) to build up the graph." = "DiskInfo guarda una lectura en cada actualización. Mantenlo abierto (el icono de la barra de menús lo hace) para que el gráfico se vaya llenando.";
 "Written in %@: %@" = "Escrito en %@: %@";
 "Collecting write history" = "Recopilando historial de escritura";
-"DiskInfoMac compares the drive's total writes between refreshes. Bars appear after the second reading." = "DiskInfoMac compara las escrituras totales de la unidad entre actualizaciones. Las barras aparecen a partir de la segunda lectura.";
+"DiskInfo compares the drive's total writes between refreshes. Bars appear after the second reading." = "DiskInfo compara las escrituras totales de la unidad entre actualizaciones. Las barras aparecen a partir de la segunda lectura.";
 
 /* Thermal */
 "Sensors" = "Sensores";
@@ -117,9 +117,9 @@
 "Next Drive" = "Unidad siguiente";
 "Previous Drive" = "Unidad anterior";
 "Show Serial Numbers" = "Mostrar números de serie";
-"Open DiskInfoMac" = "Abrir DiskInfoMac";
+"Open DiskInfo" = "Abrir DiskInfo";
 "Settings…" = "Ajustes…";
-"Quit DiskInfoMac" = "Salir de DiskInfoMac";
+"Quit DiskInfo" = "Salir de DiskInfo";
 "No drives" = "Sin unidades";
 
 /* Notifications */
@@ -146,11 +146,11 @@
 "Open at login, in the menu bar only" = "Abrir al iniciar sesión, solo en la barra de menús";
 "Show in menu bar" = "Mostrar en la barra de menús";
 "Notify when a drive gets worse" = "Avisar cuando una unidad empeore";
-"With the menu bar item on, DiskInfoMac keeps checking your drives after you close its window. Open at login starts it quietly in the menu bar, with no window or Dock icon." = "Con el icono de la barra de menús activado, DiskInfoMac sigue vigilando tus unidades aunque cierres la ventana. «Abrir al iniciar sesión» lo arranca en segundo plano en la barra de menús, sin ventana ni icono en el Dock.";
+"With the menu bar item on, DiskInfo keeps checking your drives after you close its window. Open at login starts it quietly in the menu bar, with no window or Dock icon." = "Con el icono de la barra de menús activado, DiskInfo sigue vigilando tus unidades aunque cierres la ventana. «Abrir al iniciar sesión» lo arranca en segundo plano en la barra de menús, sin ventana ni icono en el Dock.";
 "Display" = "Pantalla";
 "Language" = "Idioma";
 "System" = "Sistema";
-"Restart DiskInfoMac to change the language." = "Reinicia DiskInfoMac para cambiar el idioma.";
+"Restart DiskInfo to change the language." = "Reinicia DiskInfo para cambiar el idioma.";
 "Restart Now" = "Reiniciar ahora";
 "Appearance" = "Apariencia";
 "Light" = "Claro";

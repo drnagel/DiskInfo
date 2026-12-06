@@ -1,4 +1,4 @@
-//! C ABI for the DiskInfoMac app.
+//! C ABI for the DiskInfo app.
 //!
 //! The interface is deliberately tiny: one call returns a JSON document describing
 //! every drive, and one call frees that string. The Swift side decodes it with
@@ -106,8 +106,8 @@ pub fn scan_report(
     };
     match catch_unwind(AssertUnwindSafe(|| scan(&opts))) {
         Ok(Ok(disks)) => report::full(&disks, &report_opts),
-        Ok(Err(e)) => format!("DiskInfoMac: drives could not be read: {e}\n"),
-        Err(_) => "DiskInfoMac: internal error while scanning drives\n".to_string(),
+        Ok(Err(e)) => format!("DiskInfo: drives could not be read: {e}\n"),
+        Err(_) => "DiskInfo: internal error while scanning drives\n".to_string(),
     }
 }
 
@@ -201,7 +201,7 @@ mod tests {
             .unwrap()
             .to_owned();
         unsafe { diskinfo_string_free(p) };
-        assert!(s.starts_with("DiskInfoMac"));
+        assert!(s.starts_with("DiskInfo"));
         assert!(!s.contains('\x1b'));
     }
 

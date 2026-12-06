@@ -72,7 +72,7 @@ struct WrittenHistoryView: View {
                         .foregroundStyle(.secondary)
                     Text("Collecting write history")
                         .font(.headline)
-                    Text("DiskInfoMac compares the drive's total writes between refreshes. Bars appear after the second reading.")
+                    Text("DiskInfo compares the drive's total writes between refreshes. Bars appear after the second reading.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

@@ -31,6 +31,6 @@ jobs:
         run: scripts/build-app.sh
       - name: Check the app bundle
         run: |
-          test -x dist/DiskInfoMac.app/Contents/MacOS/DiskInfoMac
-          plutil -lint dist/DiskInfoMac.app/Contents/Info.plist
-          codesign --verify --verbose dist/DiskInfoMac.app
+          test -x dist/DiskInfo.app/Contents/MacOS/DiskInfo
+          plutil -lint dist/DiskInfo.app/Contents/Info.plist
+          codesign --verify --verbose dist/DiskInfo.app

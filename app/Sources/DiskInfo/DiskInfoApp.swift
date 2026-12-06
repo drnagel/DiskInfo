@@ -2,14 +2,19 @@ import AppKit
 import SwiftUI
 
 @main
-struct DiskInfoMacApp: App {
+struct DiskInfoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = DiskStore()
     @AppStorage(Prefs.showSerial) private var showSerial = false
     @AppStorage(Prefs.showMenuBar) private var showMenuBar = true
 
+    init() {
+        // Before anything reads preferences or history: bring them over from DiskInfoMac.
+        LegacyMigration.runOnce()
+    }
+
     var body: some Scene {
-        Window("DiskInfoMac", id: "main") {
+        Window("DiskInfo", id: "main") {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(store.history)
@@ -63,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Appearance.applyStored()
     }
 
-    /// With the menu bar item on, DiskInfoMac keeps monitoring after its window closes,
+    /// With the menu bar item on, DiskInfo keeps monitoring after its window closes,
     /// like CrystalDiskInfo in the system tray. Without it, closing the window quits.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         !UserDefaults.standard.bool(forKey: Prefs.showMenuBar)

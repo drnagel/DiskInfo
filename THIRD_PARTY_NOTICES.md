@@ -2,7 +2,7 @@
 
 ## CrystalDiskInfo
 
-Parts of DiskInfoMac are ported from CrystalDiskInfo
+Parts of DiskInfo are ported from CrystalDiskInfo
 (<https://github.com/hiyohiyo/CrystalDiskInfo>):
 
 * the NVMe health evaluation (`CAtaSmart::CheckDiskStatus` in `AtaSmart.cpp`),
@@ -39,12 +39,12 @@ SOFTWARE.
 ```
 
 "CrystalDiskInfo" and "Crystal Dew World" are names of their respective owner. They are
-used here only to describe what DiskInfoMac is inspired by; no endorsement is implied.
-DiskInfoMac does not include CrystalDiskInfo's artwork, icons or themes.
+used here only to describe what DiskInfo is inspired by; no endorsement is implied.
+DiskInfo does not include CrystalDiskInfo's artwork, icons or themes.
 
 ## Rust crates
 
-DiskInfoMac depends on the following crates, each under the MIT and/or Apache-2.0 license:
+DiskInfo depends on the following crates, each under the MIT and/or Apache-2.0 license:
 `core-foundation`, `core-foundation-sys`, `serde`, `serde_json`, `clap` and their
 dependencies. Run `cargo tree` for the complete list.
 

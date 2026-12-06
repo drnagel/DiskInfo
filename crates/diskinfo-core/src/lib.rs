@@ -1,6 +1,6 @@
 //! # diskinfo-core
 //!
-//! The engine behind DiskInfoMac: finds the physical drives of a Mac, reads their
+//! The engine behind DiskInfo: finds the physical drives of a Mac, reads their
 //! S.M.A.R.T. / NVMe health data through IOKit, and evaluates their health with
 //! rules ported from CrystalDiskInfo.
 //!
@@ -60,7 +60,7 @@ pub fn scan(opts: &ScanOptions) -> Result<Vec<Disk>, Error> {
     #[cfg(not(target_os = "macos"))]
     {
         let _ = opts;
-        Err(Error("DiskInfoMac can only read drives on macOS".into()))
+        Err(Error("DiskInfo can only read drives on macOS".into()))
     }
 }
 

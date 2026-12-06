@@ -61,7 +61,7 @@ struct SettingsView: View {
                 Toggle("Show in menu bar", isOn: $showMenuBar)
                 Toggle("Notify when a drive gets worse", isOn: $notifications)
                 Toggle("Check for new versions", isOn: $checkUpdates)
-                Text("With the menu bar item on, DiskInfoMac keeps checking your drives after you close its window. Open at login starts it quietly in the menu bar, with no window or Dock icon.")
+                Text("With the menu bar item on, DiskInfo keeps checking your drives after you close its window. Open at login starts it quietly in the menu bar, with no window or Dock icon.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -72,7 +72,7 @@ struct SettingsView: View {
                 }
                 if language != launchLanguage {
                     HStack {
-                        Text("Restart DiskInfoMac to change the language.")
+                        Text("Restart DiskInfo to change the language.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()

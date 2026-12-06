@@ -1,8 +1,8 @@
-# DiskInfoMac
+# DiskInfo
 
 **A free, open-source disk health monitor for macOS, inspired by CrystalDiskInfo.**
 
-DiskInfoMac reads the S.M.A.R.T. / NVMe health data of the drives in your Mac and tells
+DiskInfo reads the S.M.A.R.T. / NVMe health data of the drives in your Mac and tells
 you, at a glance, whether each one is **Good**, **Caution** or **Bad**, how hot it is, how
 much life it has left and how much data has been written to it.
 
@@ -10,7 +10,7 @@ It aims to give macOS users what CrystalDiskInfo gives Windows users: all the im
 information on one clear screen, for free.
 
 > [!NOTE]
-> DiskInfoMac is an independent project. It is **not affiliated with, endorsed by or
+> DiskInfo is an independent project. It is **not affiliated with, endorsed by or
 > derived from the binaries of CrystalDiskInfo** or Crystal Dew World. Its health rules are
 > ported from CrystalDiskInfo's open-source code under the MIT License; see
 > [Credits](#credits).
@@ -48,7 +48,7 @@ No administrator rights (`sudo`) are needed.
 
 ```text
 $ diskinfo disk0
-DiskInfoMac 0.1.0 - disk health report
+DiskInfo 0.1.0 - disk health report
 
 ------------------------------------------------------------------------------
  (1) APPLE SSD AP1024Z : 1.00 TB  [disk0]
@@ -109,13 +109,13 @@ Exit codes: `0` success, `1` the requested drive was not found, `2` drives could
 
 ### Privacy
 
-* DiskInfoMac never connects to the network and collects no telemetry.
+* DiskInfo never connects to the network and collects no telemetry.
 * Serial numbers are **masked by default** (`0B**************`) in both text and JSON, so you
   can paste a report into a bug report or forum safely. Use `--show-serial` only for yourself.
 
 ## How the health status is decided
 
-DiskInfoMac uses CrystalDiskInfo's rules for NVMe drives, in this order:
+DiskInfo uses CrystalDiskInfo's rules for NVMe drives, in this order:
 
 1. Virtual controllers (Parallels, VMware, QEMU) → **Unknown**
 2. Any *Critical Warning* bit set → **Bad**
@@ -126,7 +126,7 @@ DiskInfoMac uses CrystalDiskInfo's rules for NVMe drives, in this order:
 
 As on Windows, a worn but working drive stays **Good**: 80 % or 30 % remaining life is Good,
 and only 10 % or less is Caution. One deliberate exception: Apple SSDs use a 99 % spare
-threshold, which would trip rules 3 and 4 on almost new drives, so for them DiskInfoMac skips
+threshold, which would trip rules 3 and 4 on almost new drives, so for them DiskInfo skips
 those two rules and trusts the drive's own critical-warning bit instead.
 
 Temperature is rated separately: **Bad** at or above 60 °C (configurable), otherwise **Good**.
@@ -135,11 +135,11 @@ The full rules, with the reasoning and source references, are in
 
 ## The app
 
-The DiskInfoMac app shows the same data in a single window laid out like CrystalDiskInfo:
+The DiskInfo app shows the same data in a single window laid out like CrystalDiskInfo:
 
 | Light mode — S.M.A.R.T. table | Dark mode — temperature history |
 |---|---|
-| ![DiskInfoMac in light mode showing the S.M.A.R.T. table](docs/screenshots/light-smart.jpg) | ![DiskInfoMac in dark mode showing a drive's temperature history](docs/screenshots/dark-temperature.jpg) |
+| ![DiskInfo in light mode showing the S.M.A.R.T. table](docs/screenshots/light-smart.jpg) | ![DiskInfo in dark mode showing a drive's temperature history](docs/screenshots/dark-temperature.jpg) |
 
 <sub>The temperature curve in the screenshot is demo data.</sub>
 
@@ -156,13 +156,13 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
   clipboard, the same text the `diskinfo` command prints, with serials masked unless you turned
   them on.
 * A **menu bar item** with a dot in the worst status color and the highest temperature. Its menu
-  lists every drive. While it is on, DiskInfoMac keeps checking your drives after you close the
+  lists every drive. While it is on, DiskInfo keeps checking your drives after you close the
   window, like CrystalDiskInfo in the Windows tray.
 * **Notifications** when a drive gets worse: its health drops (Good → Caution → Bad) or it reaches
   the alarm temperature. Both can be turned off in Settings.
 * A **temperature history graph** per drive (24 hours, 7 days or 30 days) with minimum,
   average and maximum, and the alarm temperature as a dashed line. A reading is stored on every
-  refresh in `~/Library/Application Support/DiskInfoMac/history.json`, kept for 30 days. Drives
+  refresh in `~/Library/Application Support/DiskInfo/history.json`, kept for 30 days. Drives
   are identified there by a hash, never by serial number, and the history can be cleared in
   Settings.
 * A **data written graph**: how much was written to the drive per hour (24 hours) or per day
@@ -176,7 +176,7 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
 * **English and Spanish.** By default the app follows the macOS language; Settings > Display >
   Language can force one (applies after a restart). Copy Report and the `diskinfo` command stay
   in English.
-* **Open at login** (off by default, Settings > Monitoring): DiskInfoMac then starts quietly
+* **Open at login** (off by default, Settings > Monitoring): DiskInfo then starts quietly
   in the menu bar, with no window and no Dock icon.
 * **New version notice.** A few seconds after launch, at most once a day, the app asks GitHub
   for the latest release number and shows a link if there is a newer one. It downloads and
@@ -187,20 +187,32 @@ The DiskInfoMac app shows the same data in a single window laid out like Crystal
 
 ### Download
 
-Get **DiskInfoMac.zip** from the [latest release](https://github.com/drnagel/DiskInfoMac/releases/latest)
+Get **DiskInfo.zip** from the [latest release](https://github.com/drnagel/DiskInfo/releases/latest)
 (universal: Apple Silicon and Intel, macOS 13 or later), unzip it and move
-**DiskInfoMac.app** to your Applications folder.
+**DiskInfo.app** to your Applications folder.
 
 The app is signed ad hoc but **not notarized yet**, so macOS will block the first launch.
 Right-click the app and choose **Open**, or run:
 
 ```bash
-xattr -dr com.apple.quarantine /Applications/DiskInfoMac.app
+xattr -dr com.apple.quarantine /Applications/DiskInfo.app
 ```
 
+#### Coming from DiskInfoMac
+
+Up to version 0.6.0 the app was called **DiskInfoMac** (bundle identifier
+`io.github.drnagel.DiskInfoMac`). From 0.7.0 it is **DiskInfo**
+(`io.github.drnagel.DiskInfo`), and the repository moved from `drnagel/DiskInfoMac` to
+`drnagel/DiskInfo` (GitHub redirects the old links).
+
+- On its first launch, DiskInfo copies the old app's settings and history, so nothing has to
+  be set up again.
+- **Open at login** has to be turned on again in Settings, because macOS ties it to the old app.
+- After checking that DiskInfo works, you can delete `DiskInfoMac.app` from Applications.
+
 For scripts and installers, the newest build is always at
-`https://github.com/drnagel/DiskInfoMac/releases/latest/download/DiskInfoMac.zip`, with its
-checksum in `DiskInfoMac.zip.sha256`.
+`https://github.com/drnagel/DiskInfo/releases/latest/download/DiskInfo.zip`, with its
+checksum in `DiskInfo.zip.sha256`.
 
 Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a version tag
 such as `v0.2.0` is pushed.
@@ -211,12 +223,12 @@ Requirements: macOS 13 or later, a Rust toolchain (1.80+) from <https://rustup.r
 the Xcode command-line tools (for Swift and the app).
 
 ```bash
-git clone https://github.com/drnagel/DiskInfoMac.git
-cd DiskInfoMac
+git clone https://github.com/drnagel/DiskInfo.git
+cd DiskInfo
 
-# The app -> dist/DiskInfoMac.app
+# The app -> dist/DiskInfo.app
 scripts/build-app.sh
-open dist/DiskInfoMac.app
+open dist/DiskInfo.app
 
 # The command-line tool -> target/release/diskinfo
 cargo build --release
@@ -224,7 +236,7 @@ cargo build --release
 ```
 
 The app is signed ad hoc, which is enough to run it on the Mac that built it. To keep it,
-drag `dist/DiskInfoMac.app` to `/Applications`.
+drag `dist/DiskInfo.app` to `/Applications`.
 
 To install the command into `~/.cargo/bin`:
 
@@ -247,7 +259,7 @@ crates/
   diskinfo-ffi/    C interface (static library + header) used by the app
 app/               SwiftUI app (Swift package)
 scripts/
-  build-app.sh     Builds and bundles dist/DiskInfoMac.app
+  build-app.sh     Builds and bundles dist/DiskInfo.app
   make-icon.swift  Draws the app icon from code
 docs/
   ARCHITECTURE.md  How the pieces fit and how IOKit is used

@@ -1,4 +1,4 @@
-//! Minimal hand-written bindings to the parts of IOKit that DiskInfoMac uses.
+//! Minimal hand-written bindings to the parts of IOKit that DiskInfo uses.
 //!
 //! The NVMe SMART plug-in (`IONVMeSMARTInterface`) is a CFPlugIn/COM-style interface
 //! shipped by Apple in `NVMeSMARTLibExternal.h` (IOKit storage family). Its UUIDs and

@@ -165,7 +165,7 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
         out,
         "{}",
         p.bold(&format!(
-            "DiskInfoMac {} - disk health report",
+            "DiskInfo {} - disk health report",
             env!("CARGO_PKG_VERSION")
         ))
     );

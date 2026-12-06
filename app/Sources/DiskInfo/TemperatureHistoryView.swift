@@ -54,7 +54,7 @@ struct TemperatureHistoryView: View {
                         .foregroundStyle(.secondary)
                     Text("Collecting temperature history")
                         .font(.headline)
-                    Text("DiskInfoMac records a reading every time it refreshes. Keep it running (the menu bar item does this) to build up the graph.")
+                    Text("DiskInfo records a reading every time it refreshes. Keep it running (the menu bar item does this) to build up the graph.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

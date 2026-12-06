@@ -1,4 +1,4 @@
-// Draws the DiskInfoMac app icon and writes an .iconset folder.
+// Draws the DiskInfo app icon and writes an .iconset folder.
 // Usage: swift scripts/make-icon.swift <output.iconset> [preview.png]
 // Then:  iconutil -c icns <output.iconset>
 //

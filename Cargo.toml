@@ -3,10 +3,10 @@ resolver = "2"
 members = ["crates/diskinfo-core", "crates/diskinfo-cli", "crates/diskinfo-ffi"]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/drnagel/DiskInfoMac"
+repository = "https://github.com/drnagel/DiskInfo"
 rust-version = "1.80"
 
 [workspace.dependencies]

@@ -4,8 +4,8 @@ import Foundation
 /// It never delays the app: it starts a few seconds after launch, has a short timeout, and
 /// only reads the public "latest release" record. Nothing is downloaded or installed.
 enum UpdateChecker {
-    static let releasesPage = URL(string: "https://github.com/drnagel/DiskInfoMac/releases/latest")!
-    private static let api = URL(string: "https://api.github.com/repos/drnagel/DiskInfoMac/releases/latest")!
+    static let releasesPage = URL(string: "https://github.com/drnagel/DiskInfo/releases/latest")!
+    private static let api = URL(string: "https://api.github.com/repos/drnagel/DiskInfo/releases/latest")!
     private static let lastCheckKey = "lastUpdateCheck"
     private static let latestKey = "latestKnownVersion"
 
@@ -28,7 +28,7 @@ enum UpdateChecker {
         }
         var request = URLRequest(url: api, timeoutInterval: 10)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("DiskInfoMac", forHTTPHeaderField: "User-Agent")
+        request.setValue("DiskInfo", forHTTPHeaderField: "User-Agent")
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],

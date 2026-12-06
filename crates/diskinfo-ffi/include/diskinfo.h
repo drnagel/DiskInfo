@@ -1,5 +1,5 @@
 /*
- * diskinfo.h - C interface to the DiskInfoMac Rust core (crates/diskinfo-ffi).
+ * diskinfo.h - C interface to the DiskInfo Rust core (crates/diskinfo-ffi).
  *
  * The core returns one JSON document per scan:
  *

@@ -2,7 +2,7 @@ name: Release
 
 # Pushing a tag such as v0.2.0 builds the universal app and publishes a GitHub release
 # with two assets under stable names, so installers can always use
-#   https://github.com/<owner>/DiskInfoMac/releases/latest/download/DiskInfoMac.zip
+#   https://github.com/<owner>/DiskInfo/releases/latest/download/DiskInfo.zip
 on:
   push:
     tags: ["v*"]
@@ -39,29 +39,29 @@ jobs:
 
       - name: Verify the bundle
         run: |
-          codesign --verify --deep --strict dist/DiskInfoMac.app
-          lipo -archs dist/DiskInfoMac.app/Contents/MacOS/DiskInfoMac
-          (cd dist && shasum -a 256 -c DiskInfoMac.zip.sha256)
+          codesign --verify --deep --strict dist/DiskInfo.app
+          lipo -archs dist/DiskInfo.app/Contents/MacOS/DiskInfo
+          (cd dist && shasum -a 256 -c DiskInfo.zip.sha256)
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha="$(cut -d' ' -f1 dist/DiskInfoMac.zip.sha256)"
+          sha="$(cut -d' ' -f1 dist/DiskInfo.zip.sha256)"
           cat > notes.md <<EOF
-          DiskInfoMac ${GITHUB_REF_NAME} for macOS 13 or later (Apple Silicon and Intel).
+          DiskInfo ${GITHUB_REF_NAME} for macOS 13 or later (Apple Silicon and Intel).
 
           ## Install
-          1. Download **DiskInfoMac.zip** and unzip it.
-          2. Move **DiskInfoMac.app** to your Applications folder.
+          1. Download **DiskInfo.zip** and unzip it.
+          2. Move **DiskInfo.app** to your Applications folder.
           3. The app is not notarized yet, so the first time, right-click it and choose **Open**
-             (or run \`xattr -dr com.apple.quarantine /Applications/DiskInfoMac.app\`).
+             (or run \`xattr -dr com.apple.quarantine /Applications/DiskInfo.app\`).
 
-          SHA-256 of DiskInfoMac.zip: \`${sha}\`
+          SHA-256 of DiskInfo.zip: \`${sha}\`
 
           See the [README](https://github.com/${GITHUB_REPOSITORY}#readme) for what the app can read.
           EOF
           gh release create "$GITHUB_REF_NAME" \
-            dist/DiskInfoMac.zip dist/DiskInfoMac.zip.sha256 \
-            --title "DiskInfoMac ${GITHUB_REF_NAME}" \
+            dist/DiskInfo.zip dist/DiskInfo.zip.sha256 \
+            --title "DiskInfo ${GITHUB_REF_NAME}" \
             --notes-file notes.md

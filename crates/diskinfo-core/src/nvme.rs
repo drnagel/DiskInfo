@@ -170,7 +170,7 @@ impl NvmeSmartLog {
     }
 }
 
-/// The fields of Identify Controller that DiskInfoMac displays.
+/// The fields of Identify Controller that DiskInfo displays.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct NvmeIdentify {
     pub pci_vendor_id: u16,

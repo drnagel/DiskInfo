@@ -1,4 +1,4 @@
-# Contributing to DiskInfoMac
+# Contributing to DiskInfo
 
 Thanks for helping! The most useful contributions right now are:
 
@@ -16,13 +16,13 @@ cargo test
 cargo fmt --all
 cargo clippy --all-targets -- -D warnings
 
-# The app (Rust core + SwiftUI) -> dist/DiskInfoMac.app
+# The app (Rust core + SwiftUI) -> dist/DiskInfo.app
 scripts/build-app.sh
 ```
 
 CI runs the same checks, and builds the app, on every pull request.
 
-App code lives in `app/Sources/DiskInfoMac/`. The views only display what the core returns;
+App code lives in `app/Sources/DiskInfo/`. The views only display what the core returns;
 put new logic in `diskinfo-core` so the CLI gets it too.
 
 ## Guidelines
@@ -39,6 +39,6 @@ put new logic in `diskinfo-core` so the CLI gets it too.
 The app's texts are in `app/Resources/<language>.lproj/Localizable.strings`. The keys are the
 English texts used in the Swift code, and `scripts/build-app.sh` copies every `.lproj` folder
 into the app. To add a language, copy `es.lproj`, translate the values (never the keys), add
-the language to `AppLanguage` in `app/Sources/DiskInfoMac/Localization.swift`, and check the
+the language to `AppLanguage` in `app/Sources/DiskInfo/Localization.swift`, and check the
 result with `plutil -lint`. Texts that come from the Rust core (health reasons, attribute
 names) are translated in the app by `CoreText`; the CLI stays in English.

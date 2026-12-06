@@ -1,6 +1,6 @@
 # Health rules
 
-DiskInfoMac rates each drive the way CrystalDiskInfo does on Windows, so that a drive shown
+DiskInfo rates each drive the way CrystalDiskInfo does on Windows, so that a drive shown
 as "Good" or "Caution" there is rated the same here. The one deliberate difference is for
 Apple SSDs, explained [below](#apple-ssds). This page documents the exact rules and where
 they come from. The implementation is in `crates/diskinfo-core/src/health.rs`, and every rule
@@ -42,7 +42,7 @@ In CrystalDiskInfo on Windows, the percentage next to "Good" is the **remaining 
 (`100 - Percentage Used`). A drive only becomes "Caution" because of wear when that number
 reaches the life threshold, **10 % by default**. A drive at 80 %, 50 % or even 20 % life is
 still "Good", because it is working normally and has simply used part of its rated
-endurance. DiskInfoMac uses the same rule and the same default (rule 5).
+endurance. DiskInfo uses the same rule and the same default (rule 5).
 
 The other way an NVMe drive becomes "Caution" in CrystalDiskInfo is rule 4: its spare
 capacity has reached the threshold set by the manufacturer. On typical drives this cannot
@@ -58,7 +58,7 @@ such a drive (for example under Boot Camp), would then show **Caution** with 100
 remaining, and **Bad** at 98 %. That is a false alarm caused by Apple's unusual threshold,
 not a sign of a failing drive.
 
-For Apple SSDs, DiskInfoMac therefore skips rules 3 and 4 and relies on the drive's own
+For Apple SSDs, DiskInfo therefore skips rules 3 and 4 and relies on the drive's own
 judgement instead. The NVMe specification requires every drive to set bit 0 of the
 *Critical Warning* field when its available spare falls below its threshold. If an Apple
 drive ever does that, rule 2 rates it **Bad**. Everything else stays the same for Apple

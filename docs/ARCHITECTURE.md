@@ -37,7 +37,7 @@ The app talks to the core through four C functions declared in
 
 The JSON is an envelope `{ "schema_version": 1, "core_version": "…", "disks": [...] }` (or
 `"error"` instead of `"disks"`). Each disk is exactly what `diskinfo --json` prints. The Swift
-side (`app/Sources/DiskInfoMac/Models.swift`) decodes it with `Codable` and
+side (`app/Sources/DiskInfo/Models.swift`) decodes it with `Codable` and
 `.convertFromSnakeCase`.
 
 Why JSON over a C ABI instead of a binding generator such as UniFFI:
@@ -58,7 +58,7 @@ and returned as an `error` envelope.
 2. `swift build` compiles `app/`. The `CDiskInfo` system-library module maps the C header
    and links `diskinfo_ffi`. The script passes the library path with `-Xlinker -L…`.
 3. The binary, `Info.plist` and an icon drawn by `scripts/make-icon.swift` are assembled
-   into `dist/DiskInfoMac.app`, which is signed ad hoc.
+   into `dist/DiskInfo.app`, which is signed ad hoc.
 
 No Xcode project is involved. Contributors only need Swift and Cargo.
 
@@ -117,7 +117,7 @@ No root privileges or entitlements are required for this interface.
 S.M.A.R.T. over USB needs the host to send ATA or NVMe commands wrapped in SCSI
 (SAT / vendor pass-through). macOS's USB mass-storage driver does not expose that to user
 space. The only way is a third-party kernel extension (for example the old SAT SMART
-Driver), and current macOS versions discourage those. DiskInfoMac does not install drivers.
+Driver), and current macOS versions discourage those. DiskInfo does not install drivers.
 
 ## Safety
 
@@ -128,13 +128,19 @@ Driver), and current macOS versions discourage those. DiskInfoMac does not insta
 
 ## App-side history
 
-`HistoryStore` (`app/Sources/DiskInfoMac/History.swift`) appends one sample per drive
+`HistoryStore` (`app/Sources/DiskInfo/History.swift`) appends one sample per drive
 (temperature and total bytes written) after every successful refresh, at most one per minute,
 and drops samples older than 30 days. It is saved as JSON in
-`~/Library/Application Support/DiskInfoMac/history.json`. Drives are keyed by the first 12 bytes
+`~/Library/Application Support/DiskInfo/history.json`. Drives are keyed by the first 12 bytes
 of a SHA-256 of model and serial number, so the file holds no serial numbers and a drive keeps
 its history when its BSD name changes. `TemperatureHistoryView` and `WrittenHistoryView` draw
 it with Swift Charts.
+
+`LegacyMigration` (`Migration.swift`) runs once, when the app starts for the first time under
+its current name. It copies the preferences of the old bundle identifier
+(`io.github.drnagel.DiskInfoMac`, used up to 0.6.0) and the old
+`~/Library/Application Support/DiskInfoMac/history.json`, without overwriting anything that
+already exists, and records that it ran in the `migratedFromDiskInfoMac` preference.
 
 Per-drive alarm temperatures (`DriveSettings.swift`) are stored in UserDefaults under the same
 anonymous key. After each scan the app recomputes the temperature verdict of those drives; the

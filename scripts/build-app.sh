@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dist/DiskInfoMac.app:
+# Builds dist/DiskInfo.app:
 #   1. the Rust core as a static library (crates/diskinfo-ffi),
 #   2. the SwiftUI app (app/), linked against it,
 #   3. the app bundle with Info.plist and a generated icon, ad-hoc signed.
@@ -7,7 +7,7 @@
 # Usage: scripts/build-app.sh [--debug] [--universal] [--zip]
 #   --debug      debug build (default: release)
 #   --universal  Apple Silicon + Intel binary (needs: rustup target add x86_64-apple-darwin)
-#   --zip        also write dist/DiskInfoMac.zip and dist/DiskInfoMac.zip.sha256
+#   --zip        also write dist/DiskInfo.zip and dist/DiskInfo.zip.sha256
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -41,7 +41,7 @@ export MACOSX_DEPLOYMENT_TARGET=13.0
 
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/Cargo.toml" | head -n1)"
 ARCH_LABEL="$([[ $UNIVERSAL == 1 ]] && echo universal || uname -m)"
-echo "==> DiskInfoMac $VERSION ($CONFIG, $ARCH_LABEL)"
+echo "==> DiskInfo $VERSION ($CONFIG, $ARCH_LABEL)"
 
 CARGO_PROFILE=()
 [[ "$CONFIG" == "release" ]] && CARGO_PROFILE=(--release)
@@ -69,10 +69,10 @@ swift build "${SWIFT_ARGS[@]}" -Xlinker "-L$LIB_DIR"
 BIN_DIR="$(swift build "${SWIFT_ARGS[@]}" --show-bin-path)"
 
 echo "==> Assembling bundle"
-APP="$ROOT/dist/DiskInfoMac.app"
+APP="$ROOT/dist/DiskInfo.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN_DIR/DiskInfoMac" "$APP/Contents/MacOS/DiskInfoMac"
+cp "$BIN_DIR/DiskInfo" "$APP/Contents/MacOS/DiskInfo"
 sed "s/__VERSION__/$VERSION/g" "$ROOT/app/Resources/Info.plist" > "$APP/Contents/Info.plist"
 # Translations (en is the source language; es.lproj holds the Spanish texts).
 for lproj in "$ROOT"/app/Resources/*.lproj; do
@@ -86,15 +86,15 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 
 echo "==> Signing (ad hoc)"
 codesign --force --sign - --timestamp=none "$APP"
-echo "    architectures: $(lipo -archs "$APP/Contents/MacOS/DiskInfoMac")"
+echo "    architectures: $(lipo -archs "$APP/Contents/MacOS/DiskInfo")"
 
 if [[ $ZIP == 1 ]]; then
     echo "==> Compressing"
-    ZIP_PATH="$ROOT/dist/DiskInfoMac.zip"
+    ZIP_PATH="$ROOT/dist/DiskInfo.zip"
     rm -f "$ZIP_PATH" "$ZIP_PATH.sha256"
     # ditto keeps the bundle's symlinks, permissions and signature intact.
     ditto -c -k --keepParent "$APP" "$ZIP_PATH"
-    (cd "$ROOT/dist" && shasum -a 256 DiskInfoMac.zip > DiskInfoMac.zip.sha256)
+    (cd "$ROOT/dist" && shasum -a 256 DiskInfo.zip > DiskInfo.zip.sha256)
     echo "    $(cat "$ZIP_PATH.sha256")"
 fi
 

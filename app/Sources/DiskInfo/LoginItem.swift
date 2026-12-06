@@ -2,7 +2,7 @@ import AppKit
 import ServiceManagement
 
 /// "Open at login" through macOS's own login items (System Settings > General > Login Items).
-/// Off by default. When macOS opens DiskInfoMac at login, it starts in the background:
+/// Off by default. When macOS opens DiskInfo at login, it starts in the background:
 /// no window and no Dock icon, only the menu bar item.
 enum LoginItem {
     static var isEnabled: Bool {

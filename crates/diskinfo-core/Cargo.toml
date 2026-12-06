@@ -1,6 +1,6 @@
 [package]
 name = "diskinfo-core"
-description = "Disk health (S.M.A.R.T.) reading and evaluation for macOS, used by DiskInfoMac"
+description = "Disk health (S.M.A.R.T.) reading and evaluation for macOS, used by DiskInfo"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

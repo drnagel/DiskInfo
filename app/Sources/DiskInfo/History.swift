@@ -9,7 +9,7 @@ struct HistorySample: Codable, Equatable {
 }
 
 /// Temperature and write history per drive, kept on this Mac only:
-/// `~/Library/Application Support/DiskInfoMac/history.json`.
+/// `~/Library/Application Support/DiskInfo/history.json`.
 ///
 /// Drives are keyed by a SHA-256 of model + serial number, so the file never contains
 /// serial numbers and a drive keeps its history when its BSD name changes.
@@ -23,16 +23,17 @@ final class HistoryStore: ObservableObject {
     @Published private(set) var samples: [String: [HistorySample]] = [:]
 
     private let fileURL: URL
-    private let writeQueue = DispatchQueue(label: "DiskInfoMac.history", qos: .utility)
+    private let writeQueue = DispatchQueue(label: "DiskInfo.history", qos: .utility)
+
+    /// `~/Library/Application Support/DiskInfo/history.json`.
+    nonisolated static var defaultFileURL: URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        return base.appendingPathComponent("DiskInfo", isDirectory: true)
+            .appendingPathComponent("history.json")
+    }
 
     init(fileURL: URL? = nil) {
-        if let fileURL {
-            self.fileURL = fileURL
-        } else {
-            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            self.fileURL = base.appendingPathComponent("DiskInfoMac", isDirectory: true)
-                .appendingPathComponent("history.json")
-        }
+        self.fileURL = fileURL ?? Self.defaultFileURL
         load()
     }
 

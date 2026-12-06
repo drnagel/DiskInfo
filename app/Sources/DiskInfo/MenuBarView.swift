@@ -11,7 +11,7 @@ struct MenuBarLabel: View {
             Text(store.hottestTemperature.map { "\($0)°" } ?? "--°")
                 .monospacedDigit()
         }
-        .accessibilityLabel("DiskInfoMac, \(store.overallStatus.label)")
+        .accessibilityLabel("DiskInfo, \(store.overallStatus.label)")
     }
 }
 
@@ -38,7 +38,7 @@ struct MenuBarMenu: View {
             Link("Version \(version) available…", destination: UpdateChecker.releasesPage)
             Divider()
         }
-        Button("Open DiskInfoMac") { showMainWindow() }
+        Button("Open DiskInfo") { showMainWindow() }
         Button("Refresh") { store.refresh() }
         Button("Copy Report") { store.copyReport() }
         Divider()
@@ -46,7 +46,7 @@ struct MenuBarMenu: View {
             NSApp.activate(ignoringOtherApps: true)
             NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
         }
-        Button("Quit DiskInfoMac") { NSApp.terminate(nil) }
+        Button("Quit DiskInfo") { NSApp.terminate(nil) }
     }
 
     private func menuTitle(for disk: Disk) -> String {

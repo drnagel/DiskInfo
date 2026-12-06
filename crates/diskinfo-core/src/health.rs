@@ -48,7 +48,7 @@ pub const APPLE_PCI_VENDOR_ID: u16 = 0x106B;
 
 /// Apple SSDs set the available-spare threshold to 99 %, so CrystalDiskInfo's
 /// spare comparisons fire as soon as the first spare block is used, on brand-new drives.
-/// For them DiskInfoMac relies on the drive's own critical warning (bit 0, "available spare
+/// For them DiskInfo relies on the drive's own critical warning (bit 0, "available spare
 /// below threshold") instead. See `docs/HEALTH_RULES.md#apple-ssds`.
 fn uses_spare_comparison(pci_vendor_id: Option<u16>) -> bool {
     pci_vendor_id != Some(APPLE_PCI_VENDOR_ID)

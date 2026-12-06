@@ -1,6 +1,6 @@
 [package]
 name = "diskinfo-cli"
-description = "Command-line disk health report for macOS (DiskInfoMac)"
+description = "Command-line disk health report for macOS (DiskInfo)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

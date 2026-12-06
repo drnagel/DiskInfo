@@ -29,7 +29,7 @@
       and health ring)
 - [x] Screenshots in the README
 - [x] Universal binary (Apple Silicon + Intel)
-- [x] GitHub release workflow (`DiskInfoMac.zip` + SHA-256 on every `v*` tag)
+- [x] GitHub release workflow (`DiskInfo.zip` + SHA-256 on every `v*` tag)
 - [ ] Developer ID signing and notarization, Homebrew cask
 - [x] "Copy Report" (text, like CrystalDiskInfo's Edit > Copy), shared with the CLI
 
