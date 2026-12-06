@@ -1,8 +1,9 @@
 name: Release
 
 # Pushing a tag such as v0.2.0 builds the universal app and publishes a GitHub release
-# with two assets under stable names, so installers can always use
+# with assets under stable names, so installers can always use
 #   https://github.com/<owner>/DiskInfo/releases/latest/download/DiskInfo.zip
+# DiskInfo.dmg (with its own .sha256) is the same app for people who install it by hand.
 on:
   push:
     tags: ["v*"]
@@ -34,34 +35,38 @@ jobs:
 
       - run: cargo test --all
 
-      - name: Build universal app and zip
-        run: scripts/build-app.sh --universal --zip
+      - name: Build universal app, zip and disk image
+        run: scripts/build-app.sh --universal --zip --dmg
 
       - name: Verify the bundle
         run: |
           codesign --verify --deep --strict dist/DiskInfo.app
           lipo -archs dist/DiskInfo.app/Contents/MacOS/DiskInfo
-          (cd dist && shasum -a 256 -c DiskInfo.zip.sha256)
+          (cd dist && shasum -a 256 -c DiskInfo.zip.sha256 && shasum -a 256 -c DiskInfo.dmg.sha256)
+          hdiutil verify dist/DiskInfo.dmg
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha="$(cut -d' ' -f1 dist/DiskInfo.zip.sha256)"
+          dmg_sha="$(cut -d' ' -f1 dist/DiskInfo.dmg.sha256)"
           cat > notes.md <<EOF
           DiskInfo ${GITHUB_REF_NAME} for macOS 13 or later (Apple Silicon and Intel).
 
           ## Install
-          1. Download **DiskInfo.zip** and unzip it.
-          2. Move **DiskInfo.app** to your Applications folder.
-          3. The app is not notarized yet, so the first time, right-click it and choose **Open**
+          1. Download **DiskInfo.dmg**, open it and drag **DiskInfo** onto **Applications**
+             (or download **DiskInfo.zip**, unzip it and move **DiskInfo.app** to Applications).
+          2. The app is not notarized yet, so the first time, right-click it and choose **Open**
              (or run \`xattr -dr com.apple.quarantine /Applications/DiskInfo.app\`).
 
+          SHA-256 of DiskInfo.dmg: \`${dmg_sha}\`
           SHA-256 of DiskInfo.zip: \`${sha}\`
 
           See the [README](https://github.com/${GITHUB_REPOSITORY}#readme) for what the app can read.
           EOF
           gh release create "$GITHUB_REF_NAME" \
+            dist/DiskInfo.dmg dist/DiskInfo.dmg.sha256 \
             dist/DiskInfo.zip dist/DiskInfo.zip.sha256 \
             --title "DiskInfo ${GITHUB_REF_NAME}" \
             --notes-file notes.md

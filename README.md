@@ -187,8 +187,9 @@ The DiskInfo app shows the same data in a single window laid out like CrystalDis
 
 ### Download
 
-Get **DiskInfo.zip** from the [latest release](https://github.com/drnagel/DiskInfo/releases/latest)
-(universal: Apple Silicon and Intel, macOS 13 or later), unzip it and move
+Get **DiskInfo.dmg** from the [latest release](https://github.com/drnagel/DiskInfo/releases/latest)
+(universal: Apple Silicon and Intel, macOS 13 or later), open it and drag **DiskInfo** onto
+**Applications**. The same app is also published as **DiskInfo.zip**: unzip it and move
 **DiskInfo.app** to your Applications folder.
 
 The app is signed ad hoc but **not notarized yet**, so macOS will block the first launch.
@@ -212,7 +213,8 @@ Up to version 0.6.0 the app was called **DiskInfoMac** (bundle identifier
 
 For scripts and installers, the newest build is always at
 `https://github.com/drnagel/DiskInfo/releases/latest/download/DiskInfo.zip`, with its
-checksum in `DiskInfo.zip.sha256`.
+checksum in `DiskInfo.zip.sha256` (the zip has `DiskInfo.app` at its root). `DiskInfo.dmg` and
+`DiskInfo.dmg.sha256` sit next to them.
 
 Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a version tag
 such as `v0.2.0` is pushed.
@@ -229,6 +231,9 @@ cd DiskInfo
 # The app -> dist/DiskInfo.app
 scripts/build-app.sh
 open dist/DiskInfo.app
+
+# Optional: also the release packages -> dist/DiskInfo.zip and dist/DiskInfo.dmg
+scripts/build-app.sh --zip --dmg
 
 # The command-line tool -> target/release/diskinfo
 cargo build --release

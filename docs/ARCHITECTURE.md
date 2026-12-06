@@ -59,6 +59,10 @@ and returned as an `error` envelope.
    and links `diskinfo_ffi`. The script passes the library path with `-Xlinker -L…`.
 3. The binary, `Info.plist` and an icon drawn by `scripts/make-icon.swift` are assembled
    into `dist/DiskInfo.app`, which is signed ad hoc.
+4. Optional packaging: `--zip` writes `dist/DiskInfo.zip` with `ditto`, keeping the bundle's
+   signature and permissions; `--dmg` writes `dist/DiskInfo.dmg` with `hdiutil` (compressed,
+   read-only, HFS+), holding the app and a link to `/Applications`. Each one gets a `.sha256`
+   file. The release workflow builds both, with `--universal`.
 
 No Xcode project is involved. Contributors only need Swift and Cargo.
 
