@@ -140,9 +140,9 @@ Up to version 0.6.0 the app was called **DiskInfoMac** (bundle identifier
 |---|:---:|---|
 | Apple Silicon internal SSD | ✅ | Through Apple's NVMe SMART interface in IOKit |
 | Internal NVMe SSD in Intel Macs | ✅ | Same interface |
-| NVMe SSD in a Thunderbolt / USB4 enclosure | ✅ usually | Shown as "PCI Express (external)" |
+| NVMe SSD in a Thunderbolt / USB4 enclosure | ✅ usually | Shown as "Thunderbolt" or "USB4", with the enclosure's name. Thunderbolt 4 and 5 enclosures are USB4 devices and show as "USB4" |
 | SATA drives (older Intel Macs) | ❌ | Listed, without health data (not planned) |
-| USB drives and USB-SATA/NVMe bridges | ❌ usually | macOS does not pass S.M.A.R.T. commands through USB without a third-party kernel driver |
+| USB drives and USB-SATA/NVMe bridges | ❌ usually | It depends on the enclosure's bridge chip. macOS itself supports some ASMedia NVMe bridges, which should work but have not been tested; JMicron and Realtek ones are not supported ([details](docs/ARCHITECTURE.md#usb-drives)) |
 | Disk images, network volumes | ❌ | No physical drive behind them |
 
 ## How the health status is decided

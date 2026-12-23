@@ -20,7 +20,9 @@ struct InfoGrid: View {
         case .some(false): location = " " + String(localized: "(external)")
         case .none: location = ""
         }
-        return Format.interconnect(disk.interconnect) + location
+        let link = Format.interconnect(disk.enclosure?.link ?? disk.interconnect) + location
+        guard let model = disk.enclosure?.model else { return link }
+        return "\(link) · \(model)"
     }
 
     private var rotationText: String {

@@ -120,12 +120,62 @@ The vtable layout is declared in `macos/ffi.rs`:
 
 No root privileges or entitlements are required for this interface.
 
-## Why USB drives show "Unknown"
+### Buffers and concurrency
 
-S.M.A.R.T. over USB needs the host to send ATA or NVMe commands wrapped in SCSI
-(SAT / vendor pass-through). macOS's USB mass-storage driver does not expose that to user
-space. The only way is a third-party kernel extension (for example the old SAT SMART
-Driver), and current macOS versions discourage those. DiskInfo does not install drivers.
+* The kernel fills the caller's buffer in directly, and apparently writes back whole memory
+  pages. With small heap buffers, whatever else lived in the same page was corrupted when
+  another thread wrote to it at that moment, and the process crashed at random. The buffers
+  are therefore made of whole pages of their own (`macos/page_buffer.rs`). Do not replace
+  them with a `Vec`, and do not rely on a lock instead: the app always has other threads.
+* A drive accepts one SMART connection at a time. A second one gets `kIOReturnNoResources`
+  (`0xE00002BE`), for example when the CLI runs while the app is reading. `open` retries for
+  up to half a second, and reads inside one process take turns.
+
+## Thunderbolt and USB4 enclosures
+
+PCI Express is tunnelled through the cable, so macOS reports a drive in such an enclosure as
+"PCI-Express, External" and nothing else. `macos/enclosure.rs` finds the enclosure:
+
+1. It walks up from the drive to the nearest PCI bridge with a `Thunderbolt Entry ID`
+   property: the registry ID of the enclosure's PCIe adapter port. The *nearest* one matters,
+   because docks and the Mac's own ports have the property too, further up.
+2. The parent of that port is the enclosure's router (`IOThunderboltSwitch` subclasses). A
+   router at depth 0 is the Mac's own and is ignored.
+3. The router's `Thunderbolt Version` byte tells the protocol. Its top three bits are the
+   USB4 major version: zero means Thunderbolt 1 to 3, anything else USB4. Thunderbolt 4 and 5
+   enclosures are USB4 devices, so they are reported as USB4.
+4. `Device Vendor Name` and `Device Model Name` give the enclosure's name. Its unique ID is
+   never read.
+
+In the JSON, `interconnect` keeps the value macOS gives (`pci_express`) and `enclosure` is an
+object with `link` (`thunderbolt` or `usb4`), `vendor` and `model`, or `null`. USB4 was checked
+with a real enclosure. Thunderbolt 1 to 3 only has a unit test of the version byte.
+
+## USB drives
+
+S.M.A.R.T. over USB needs the host to send ATA or NVMe commands wrapped in SCSI commands, in a
+format that depends on the enclosure's bridge chip. macOS has no general way for a program to
+send SCSI commands to a disk. What follows was found on macOS 27.3 by reading the I/O Registry
+and the system's own storage drivers.
+
+**What macOS supports by itself.** Its SCSI disk driver (`IOSCSIPeripheralDeviceType00`) offers
+the same S.M.A.R.T. interfaces as for internal drives when it recognizes the bridge:
+
+| Bridge | How macOS recognizes it | Property on the drive | DiskInfo |
+|---|---|---|---|
+| ASMedia NVMe (ASM236x family) | Bytes 36-37 of the SCSI INQUIRY answer are `60 23` | `NVMe SMART Capable` | Should work: it is the property and the interface DiskInfo already uses. Not tested, for lack of such an enclosure. The error log may be missing |
+| SATA with SCSI/ATA Translation (SAT), at least over UASP | SAT version descriptor in the INQUIRY answer, or the ATA information page (89h) | `SMART Capable` | Detected, but DiskInfo does not read ATA data |
+| JMicron and Realtek NVMe | Not recognized | None | Not available. Checked with a JMicron JMS583 enclosure |
+
+**The way around it, and why DiskInfo does not use it.** A program can take the USB device away
+from macOS's driver (`IOUSBHost` device capture) and talk to the bridge itself, without a
+kernel extension. [mac-smartctl](https://github.com/jamescarruthers/mac-smartctl) does so, and
+smartmontools has a [proposal](https://github.com/smartmontools/smartmontools/pull/715) for it.
+It needs administrator rights, the Removable Volumes permission, and **every volume of the
+drive unmounted** during the read. That suits a command run by hand. It does not suit an app
+that reads every drive every few minutes: it would interrupt Time Machine backups and open
+files. DiskInfo only reads through interfaces that leave the drive in use, and it does not
+install drivers.
 
 ## Safety
 

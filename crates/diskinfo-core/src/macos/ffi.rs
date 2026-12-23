@@ -48,6 +48,8 @@ extern "C" {
         matching: CFDictionaryRef,
         existing: *mut io_iterator_t,
     ) -> kern_return_t;
+    /// Matching dictionary for one registry entry ID (`uint64_t`).
+    pub fn IORegistryEntryIDMatching(entry_id: u64) -> CFMutableDictionaryRef;
     pub fn IOIteratorNext(iterator: io_iterator_t) -> io_object_t;
     pub fn IOObjectRelease(object: io_object_t) -> kern_return_t;
     pub fn IOObjectConformsTo(object: io_object_t, class_name: *const c_char) -> boolean_t;

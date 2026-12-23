@@ -10,6 +10,7 @@
 //!       IOMedia (Whole = true, "BSD Name" = disk0)   <- size, BSD name
 //! ```
 
+mod enclosure;
 mod ffi;
 mod nvme_smart;
 mod page_buffer;
@@ -98,6 +99,10 @@ fn read_device(device: &IoObject, opts: &ScanOptions) -> Disk {
             .filter(|s| !s.is_empty()),
         size_bytes: media.as_ref().and_then(|m| m.u64_property("Size")),
         interconnect,
+        enclosure: match interconnect {
+            Interconnect::Usb | Interconnect::AppleFabric | Interconnect::Virtual => None,
+            _ => enclosure::find(device),
+        },
         internal,
         solid_state,
         protocol: Protocol::None,
@@ -126,12 +131,12 @@ fn read_device(device: &IoObject, opts: &ScanOptions) -> Disk {
         disk.features.push("S.M.A.R.T.".into());
         set_unavailable(
             &mut disk,
-            "ATA/SATA S.M.A.R.T. is detected but not supported yet (planned, see docs/ROADMAP.md)",
+            "the drive offers ATA/SATA S.M.A.R.T. data, but DiskInfo cannot read it yet",
         );
     } else {
         let reason = match interconnect {
             Interconnect::Usb => {
-                "macOS does not pass S.M.A.R.T. commands through USB bridges without a third-party driver"
+                "S.M.A.R.T. data cannot be read through this USB device: macOS does not support it"
             }
             Interconnect::Virtual => "virtual device (disk image) has no S.M.A.R.T. data",
             _ => "the drive does not expose S.M.A.R.T. data to macOS",
@@ -231,7 +236,7 @@ mod tests {
             scan(&ScanOptions::default())
                 .unwrap()
                 .into_iter()
-                .map(|d| (d.bsd_name, d.smart.is_some()))
+                .map(|d| (d.bsd_name, d.smart.is_some(), d.enclosure))
                 .collect()
         };
         let expected = read();

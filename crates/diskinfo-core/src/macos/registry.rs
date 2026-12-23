@@ -8,7 +8,7 @@ use core_foundation::dictionary::CFDictionary;
 use core_foundation::number::CFNumber;
 use core_foundation::string::CFString;
 use core_foundation_sys::base::kCFAllocatorDefault;
-use core_foundation_sys::dictionary::CFDictionaryRef;
+use core_foundation_sys::dictionary::{CFDictionaryRef, CFMutableDictionaryRef};
 
 use super::ffi::*;
 
@@ -135,6 +135,18 @@ impl IoObject {
         None
     }
 
+    /// Returns this entry or the closest ancestor of an I/O Kit class.
+    pub fn self_or_ancestor_of_class(&self, class: &[u8], max_levels: usize) -> Option<IoObject> {
+        let mut current = self.clone_ref();
+        for _ in 0..max_levels {
+            if current.conforms_to(class) {
+                return Some(current);
+            }
+            current = current.parent()?;
+        }
+        None
+    }
+
     fn clone_ref(&self) -> IoObject {
         // An extra parent/child round trip is not needed: retain via IOObjectRetain.
         extern "C" {
@@ -167,9 +179,21 @@ pub fn iterate(iter: &IoObject) -> Vec<IoObject> {
 /// All registered services of an I/O Kit class (e.g. `IOBlockStorageDevice`).
 pub fn services_of_class(class: &[u8]) -> Result<Vec<IoObject>, String> {
     debug_assert_eq!(class.last(), Some(&0));
-    let matching = unsafe { IOServiceMatching(class.as_ptr() as *const c_char) };
+    matching_services(unsafe { IOServiceMatching(class.as_ptr() as *const c_char) })
+}
+
+/// The service with this registry entry ID, if it still exists.
+pub fn service_with_id(entry_id: u64) -> Option<IoObject> {
+    matching_services(unsafe { IORegistryEntryIDMatching(entry_id) })
+        .ok()?
+        .into_iter()
+        .next()
+}
+
+/// Runs a matching dictionary, which is consumed.
+fn matching_services(matching: CFMutableDictionaryRef) -> Result<Vec<IoObject>, String> {
     if matching.is_null() {
-        return Err("IOServiceMatching returned NULL".into());
+        return Err("I/O Kit returned no matching dictionary".into());
     }
     let mut iter: io_iterator_t = IO_OBJECT_NULL;
     // IOServiceGetMatchingServices consumes the matching dictionary.

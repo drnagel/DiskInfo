@@ -67,6 +67,59 @@ impl Interconnect {
     }
 }
 
+/// Protocol of the cable between the Mac and a PCI Express enclosure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum EnclosureLink {
+    /// Thunderbolt 1, 2 or 3.
+    Thunderbolt,
+    /// USB4. Thunderbolt 4 and 5 enclosures are USB4 devices too, and look the same here.
+    Usb4,
+}
+
+impl EnclosureLink {
+    /// Decodes the version byte that every Thunderbolt / USB4 router has in its
+    /// configuration space. Its top three bits hold the USB4 major version, which is zero
+    /// in the routers that came before USB4 (Thunderbolt 1 to 3).
+    pub fn from_router_version(version: u8) -> Self {
+        if version >> 5 == 0 {
+            EnclosureLink::Thunderbolt
+        } else {
+            EnclosureLink::Usb4
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            EnclosureLink::Thunderbolt => "Thunderbolt",
+            EnclosureLink::Usb4 => "USB4",
+        }
+    }
+}
+
+/// The Thunderbolt or USB4 enclosure that holds a drive. macOS itself only reports such
+/// drives as "PCI-Express, external". No unique identifier is read, only product names.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Enclosure {
+    pub link: EnclosureLink,
+    pub vendor: Option<String>,
+    pub model: Option<String>,
+}
+
+impl Enclosure {
+    /// "Vendor Model", without repeating the vendor when the model already starts with it.
+    pub fn name(&self) -> Option<String> {
+        match (&self.vendor, &self.model) {
+            (Some(v), Some(m)) if !m.to_lowercase().starts_with(&v.to_lowercase()) => {
+                Some(format!("{v} {m}"))
+            }
+            (_, Some(m)) => Some(m.clone()),
+            (Some(v), None) => Some(v.clone()),
+            (None, None) => None,
+        }
+    }
+}
+
 /// Which health protocol the drive exposes through macOS.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -101,6 +154,8 @@ pub struct Disk {
     pub vendor: Option<String>,
     pub size_bytes: Option<u64>,
     pub interconnect: Interconnect,
+    /// Set for drives in a Thunderbolt or USB4 enclosure.
+    pub enclosure: Option<Enclosure>,
     /// True when macOS reports the drive as internal.
     pub internal: Option<bool>,
     pub solid_state: Option<bool>,
@@ -113,6 +168,17 @@ pub struct Disk {
     pub health: HealthReport,
     /// Human-readable explanation when S.M.A.R.T. data is not available.
     pub smart_unavailable_reason: Option<String>,
+}
+
+impl Disk {
+    /// How the drive is connected, for display: the enclosure's link when it is known
+    /// ("USB4"), otherwise the interconnect that macOS reports ("PCI Express").
+    pub fn connection_label(&self) -> &'static str {
+        match &self.enclosure {
+            Some(enclosure) => enclosure.link.label(),
+            None => self.interconnect.label(),
+        }
+    }
 }
 
 /// Result of evaluating a drive's health with CrystalDiskInfo's rules.
@@ -173,5 +239,42 @@ mod tests {
             Interconnect::Virtual
         );
         assert_eq!(Interconnect::from_iokit("Something"), Interconnect::Other);
+    }
+
+    #[test]
+    fn tells_thunderbolt_from_usb4_by_router_version() {
+        // Thunderbolt 1-3 routers leave the USB4 major version (top three bits) at zero.
+        for version in [0x00, 0x02, 0x10] {
+            assert_eq!(
+                EnclosureLink::from_router_version(version),
+                EnclosureLink::Thunderbolt
+            );
+        }
+        // USB4 version 1 and version 2.
+        for version in [0x20, 0x40] {
+            assert_eq!(
+                EnclosureLink::from_router_version(version),
+                EnclosureLink::Usb4
+            );
+        }
+    }
+
+    #[test]
+    fn enclosure_name_does_not_repeat_the_vendor() {
+        let name = |vendor: Option<&str>, model: Option<&str>| {
+            Enclosure {
+                link: EnclosureLink::Usb4,
+                vendor: vendor.map(Into::into),
+                model: model.map(Into::into),
+            }
+            .name()
+        };
+        assert_eq!(name(Some("Acme"), Some("Box 1")).unwrap(), "Acme Box 1");
+        assert_eq!(
+            name(Some("Acme"), Some("ACME Box 1")).unwrap(),
+            "ACME Box 1"
+        );
+        assert_eq!(name(Some("Acme"), None).unwrap(), "Acme");
+        assert_eq!(name(None, None), None);
     }
 }

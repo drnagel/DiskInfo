@@ -26,7 +26,10 @@ pub mod report;
 mod macos;
 
 pub use health::Thresholds;
-pub use model::{mask_serial, Disk, HealthReport, HealthStatus, Interconnect, Protocol, SmartData};
+pub use model::{
+    mask_serial, Disk, Enclosure, EnclosureLink, HealthReport, HealthStatus, Interconnect,
+    Protocol, SmartData,
+};
 
 use error_log::NvmeErrorLog;
 use nvme::{NvmeIdentify, NvmeSmartLog};

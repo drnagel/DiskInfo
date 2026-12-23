@@ -21,15 +21,23 @@ counters, and shows them in a CrystalDiskInfo-style window, a menu bar item and 
 
 - Latest release: **v0.8.0**, with `DiskInfo.dmg`, `DiskInfo.zip` and a `.sha256` for each,
   built by `.github/workflows/release.yml` on every `v*` tag.
-- Phases 1, 3, 4 and 5 of `docs/ROADMAP.md` are done; phase 2 is partly done.
+- Phases 1, 3, 4 and 5 of `docs/ROADMAP.md` are done; phase 2 only lacks a test on real
+  hardware (an ASMedia USB enclosure).
+- On `main`, not released yet:
+  - Drives in Thunderbolt / USB4 enclosures show the link and the enclosure's name
+    (`macos/enclosure.rs`, `Disk::enclosure`).
+  - Fix for random crashes: the kernel corrupted memory next to the small buffers used for
+    NVMe reads when another thread was active. Buffers now own whole pages
+    (`macos/page_buffer.rs`). Every release up to 0.8.0 has the bug.
+  - A drive that another program is reading is retried instead of shown as "Unknown".
 - New in 0.8.0: the NVMe error log (`crates/diskinfo-core/src/error_log.rs`, app view
   `ErrorLogView.swift`). Apple's internal SSDs refuse log page 01h; other NVMe drives answer.
 - The README was redesigned: icon, badges and screenshots at the top
   (`docs/images/icon.png`, `docs/screenshots/*.png`).
 - `docs/images/social-preview.png` (1280 × 640) is drawn by
   `scripts/make-social-preview.swift`. GitHub has no API for the social preview: it must be
-  uploaded by hand in the repository's Settings → General → Social preview. As of this
-  writing that upload had not been confirmed.
+  uploaded by hand in the repository's Settings → General → Social preview. The current
+  image is uploaded; repeat it if the image changes.
 - The app is also installed through the catalog of the separate MacOSUtil project
   (https://github.com/drnagel/MacOSUtil, `Catalog/apps.json`): its entry uses
   `github: drnagel/DiskInfo`, `appName: DiskInfo.app`,
@@ -51,8 +59,12 @@ counters, and shows them in a CrystalDiskInfo-style window, a menu bar item and 
 - **Privacy:** serial numbers are masked by default. No telemetry; the only network call is
   the optional daily update check against the GitHub releases API.
 - **Error log is informational:** it never changes the health status, as in CrystalDiskInfo.
-- **Not planned:** ATA/SATA S.M.A.R.T. (only old Intel Macs with internal SATA drives would
-  benefit).
+- **Not planned:** ATA/SATA S.M.A.R.T. It was written off because only old Intel Macs with
+  internal SATA drives seemed to benefit. macOS also offers it for SATA drives in many USB
+  enclosures, so the owner may want to reconsider; there is no such drive to test with yet.
+- **USB drives:** DiskInfo only uses what macOS offers for a drive that stays in use. Taking
+  the USB device away from macOS works without a kernel extension, but it unmounts the drive
+  and needs administrator rights, so it was rejected (`docs/ARCHITECTURE.md`, "USB drives").
 - **Demo data for screenshots:** the written-data graph uses `data_units_written × 512000`
   bytes (the JSON has no `bytes_written` key).
 
@@ -83,10 +95,8 @@ then check the workflow run and the assets.
 
 ## Next steps
 
-1. Upload `docs/images/social-preview.png` as the repository's social preview (by hand).
-2. Phase 2 leftovers: tell Thunderbolt and USB4 enclosures
-   apart more precisely; look into USB bridges that allow pass-through without a kernel
-   extension.
+1. Release what is on `main` (it fixes crashes).
+2. Confirm an NVMe drive in an ASMedia USB enclosure on real hardware.
 3. Developer ID signing and notarization, so the DMG opens without the Gatekeeper warning;
    then a Homebrew cask.
 4. Keep the MacOSUtil catalog entry in step with any future rename or asset change.

@@ -106,7 +106,7 @@ pub fn brief(disks: &[Disk], opts: &ReportOptions) -> String {
             p.status(d.health.status, &health),
             p.status(d.health.temperature_status, &temp),
             d.size_bytes.map(bytes).unwrap_or_else(|| "-".into()),
-            d.interconnect.label(),
+            d.connection_label(),
             d.model
         );
     }
@@ -270,10 +270,10 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
             Some(false) => " (external)",
             None => "",
         };
-        line(
-            "Connection",
-            format!("{}{location}", d.interconnect.label()),
-        );
+        line("Connection", format!("{}{location}", d.connection_label()));
+        if let Some(name) = d.enclosure.as_ref().and_then(|e| e.name()) {
+            line("Enclosure", name);
+        }
         line(
             "Standard",
             d.standard.clone().unwrap_or_else(|| "----".into()),
@@ -363,7 +363,7 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
 mod tests {
     use super::*;
     use crate::error_log::tests::sample_error_log;
-    use crate::model::{HealthReport, Interconnect};
+    use crate::model::{Enclosure, EnclosureLink, HealthReport, Interconnect};
     use crate::nvme::tests::{sample_identify, sample_log};
     use crate::nvme::{NvmeIdentify, NvmeSmartLog};
     use crate::{build_nvme_smart, Thresholds};
@@ -386,6 +386,7 @@ mod tests {
             vendor: None,
             size_bytes: Some(1_000_555_581_440),
             interconnect: Interconnect::AppleFabric,
+            enclosure: None,
             internal: Some(true),
             solid_state: Some(true),
             protocol: Protocol::Nvme,
@@ -405,6 +406,27 @@ mod tests {
         assert!(text.contains("Health Status : Good (97 %)"));
         assert!(text.contains("01  Good     Critical Warning"));
         assert!(!text.contains('\x1b'), "no ANSI codes without color");
+    }
+
+    #[test]
+    fn reports_name_the_enclosure_and_its_link() {
+        let mut disk = sample_disk();
+        disk.interconnect = Interconnect::PciExpress;
+        disk.internal = Some(false);
+        let text = full(&[disk.clone()], &ReportOptions::default());
+        assert!(text.contains("PCI Express (external)"));
+        assert!(!text.contains("Enclosure"));
+
+        disk.enclosure = Some(Enclosure {
+            link: EnclosureLink::Usb4,
+            vendor: Some("Acme".into()),
+            model: Some("Box 1".into()),
+        });
+        let text = full(&[disk.clone()], &ReportOptions::default());
+        assert!(text.contains("USB4 (external)"));
+        assert!(text.contains("Acme Box 1"));
+        let table = brief(&[disk], &ReportOptions::default());
+        assert!(table.contains(" USB4 "));
     }
 
     #[test]

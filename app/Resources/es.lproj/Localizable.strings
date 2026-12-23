@@ -77,10 +77,10 @@
 "persistent memory region read-only" = "región de memoria persistente en solo lectura";
 "virtual NVMe controller" = "controlador NVMe virtual";
 "NVMe health data could not be read: %@" = "no se pudieron leer los datos de salud NVMe: %@";
-"macOS does not pass S.M.A.R.T. commands through USB bridges without a third-party driver" = "macOS no transmite comandos S.M.A.R.T. a través de adaptadores USB sin un driver de terceros";
+"S.M.A.R.T. data cannot be read through this USB device: macOS does not support it" = "no se pueden leer los datos S.M.A.R.T. a través de este dispositivo USB: macOS no lo admite";
 "virtual device (disk image) has no S.M.A.R.T. data" = "un dispositivo virtual (imagen de disco) no tiene datos S.M.A.R.T.";
 "the drive does not expose S.M.A.R.T. data to macOS" = "la unidad no ofrece datos S.M.A.R.T. a macOS";
-"ATA/SATA S.M.A.R.T. is detected but not supported yet (planned, see docs/ROADMAP.md)" = "se detectó S.M.A.R.T. ATA/SATA, pero aún no es compatible";
+"the drive offers ATA/SATA S.M.A.R.T. data, but DiskInfo cannot read it yet" = "el disco ofrece datos S.M.A.R.T. ATA/SATA, pero DiskInfo aún no puede leerlos";
 
 /* History graphs */
 "Range" = "Periodo";

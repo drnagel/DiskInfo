@@ -47,7 +47,8 @@ extension Disk {
         }
         return Disk(
             bsdName: bsdName, model: model, firmware: firmware, serial: serial, vendor: vendor,
-            sizeBytes: sizeBytes, interconnect: interconnect, internal: `internal`,
+            sizeBytes: sizeBytes, interconnect: interconnect, enclosure: enclosure,
+            internal: `internal`,
             solidState: solidState, protocol: `protocol`, features: features, standard: standard,
             smart: newSmart, health: newHealth, smartUnavailableReason: smartUnavailableReason
         )

@@ -32,6 +32,8 @@ struct Disk: Decodable, Identifiable, Equatable {
     let vendor: String?
     let sizeBytes: UInt64?
     let interconnect: String
+    /// Set for drives in a Thunderbolt or USB4 enclosure.
+    let enclosure: Enclosure?
     let `internal`: Bool?
     let solidState: Bool?
     let `protocol`: String
@@ -47,6 +49,13 @@ struct Disk: Decodable, Identifiable, Equatable {
         lhs.id == rhs.id && lhs.health == rhs.health && lhs.smart?.log == rhs.smart?.log
             && lhs.smart?.errorLog == rhs.smart?.errorLog
     }
+}
+
+struct Enclosure: Decodable, Equatable {
+    /// "thunderbolt" or "usb4".
+    let link: String
+    let vendor: String?
+    let model: String?
 }
 
 struct HealthReport: Decodable, Equatable {

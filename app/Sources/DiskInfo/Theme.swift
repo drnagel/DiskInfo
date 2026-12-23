@@ -77,6 +77,7 @@ enum Format {
         case "pci_express": return "PCI Express"
         case "sata": return "SATA"
         case "usb": return "USB"
+        case "usb4": return "USB4"
         case "thunderbolt": return "Thunderbolt"
         case "virtual": return String(localized: "Virtual")
         default: return String(localized: "Other")
