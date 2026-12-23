@@ -12,7 +12,10 @@
 
 mod ffi;
 mod nvme_smart;
+mod page_buffer;
 mod registry;
+
+use std::sync::Mutex;
 
 use crate::error_log::NvmeErrorLog;
 use crate::model::{Disk, HealthReport, Interconnect, Protocol};
@@ -145,7 +148,13 @@ struct NvmeData {
     error_log: Option<NvmeErrorLog>,
 }
 
+/// One NVMe read at a time. The user client of a drive can refuse a second connection while
+/// the first is open, and the drive would then be shown as "Unknown" until the next scan.
+static NVME_PLUGIN: Mutex<()> = Mutex::new(());
+
 fn read_nvme(entry: &IoObject) -> Result<NvmeData, String> {
+    // The lock protects no data of ours, so a panic elsewhere does not matter.
+    let _guard = NVME_PLUGIN.lock().unwrap_or_else(|e| e.into_inner());
     let client = NvmeSmartClient::open(entry)?;
     let log = NvmeSmartLog::parse(&client.smart_log()?)?;
     let identify = client
@@ -212,5 +221,24 @@ mod tests {
             names,
             vec![Some("disk0"), Some("disk2"), Some("disk10"), None]
         );
+    }
+
+    /// Heap corruption here shows up as a crash of the whole test run (see `page_buffer`).
+    /// On machines without a readable NVMe drive it only checks that scans agree.
+    #[test]
+    fn concurrent_scans_are_safe_and_agree() {
+        let read = || -> Vec<_> {
+            scan(&ScanOptions::default())
+                .unwrap()
+                .into_iter()
+                .map(|d| (d.bsd_name, d.smart.is_some()))
+                .collect()
+        };
+        let expected = read();
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                scope.spawn(|| (0..10).for_each(|_| assert_eq!(read(), expected)));
+            }
+        });
     }
 }

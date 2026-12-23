@@ -32,6 +32,8 @@ pub type HRESULT = i32;
 pub type IOOptionBits = u32;
 
 pub const KERN_SUCCESS: kern_return_t = 0;
+/// `kIOReturnNoResources`
+pub const kIOReturnNoResources: IOReturn = 0xE00002BE_u32 as IOReturn;
 pub const IO_OBJECT_NULL: io_object_t = 0;
 /// `kIOMainPortDefault` (formerly `kIOMasterPortDefault`) is defined as 0.
 pub const kIOMainPortDefault: mach_port_t = 0;

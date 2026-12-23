@@ -1,10 +1,12 @@
 //! Reading NVMe health data through Apple's NVMe SMART user client.
 
 use std::os::raw::c_void;
+use std::time::Duration;
 
 use core_foundation_sys::uuid::CFUUIDGetUUIDBytes;
 
 use super::ffi::*;
+use super::page_buffer::PageBuffer;
 use super::registry::{kr_hex, IoObject};
 use crate::error_log::{ERROR_ENTRY_LEN, MAX_ERROR_ENTRIES};
 use crate::nvme::{IDENTIFY_LEN, SMART_LOG_LEN};
@@ -13,6 +15,12 @@ use crate::nvme::{IDENTIFY_LEN, SMART_LOG_LEN};
 const LOG_ID_ERROR: u32 = 0x01;
 /// NVMe log identifier of the SMART / Health Information page.
 const LOG_ID_SMART: u32 = 0x02;
+
+/// macOS answers `kIOReturnNoResources` while another program (or the `diskinfo` CLI next to
+/// the app) has the drive's SMART connection open. A read takes a few milliseconds, so
+/// waiting up to half a second gets through.
+const OPEN_ATTEMPTS: u32 = 20;
+const OPEN_RETRY_DELAY: Duration = Duration::from_millis(25);
 
 /// An open connection to the NVMe SMART plug-in of one drive.
 /// The plug-in and interface are released on drop.
@@ -26,14 +34,22 @@ impl NvmeSmartClient {
     pub fn open(entry: &IoObject) -> Result<Self, String> {
         let mut plugin: *mut *mut IOCFPlugInInterface = std::ptr::null_mut();
         let mut score: i32 = 0;
-        let kr = unsafe {
-            IOCreatePlugInInterfaceForService(
-                entry.raw(),
-                nvme_smart_user_client_type_id(),
-                io_cf_plugin_interface_id(),
-                &mut plugin,
-                &mut score,
-            )
+        let mut attempts_left = OPEN_ATTEMPTS;
+        let kr = loop {
+            let kr = unsafe {
+                IOCreatePlugInInterfaceForService(
+                    entry.raw(),
+                    nvme_smart_user_client_type_id(),
+                    io_cf_plugin_interface_id(),
+                    &mut plugin,
+                    &mut score,
+                )
+            };
+            attempts_left -= 1;
+            if kr != kIOReturnNoResources || attempts_left == 0 {
+                break kr;
+            }
+            std::thread::sleep(OPEN_RETRY_DELAY);
         };
         if kr != KERN_SUCCESS || plugin.is_null() {
             return Err(format!(
@@ -78,24 +94,24 @@ impl NvmeSmartClient {
             .vtable()
             .GetIdentifyData
             .ok_or("GetIdentifyData is not implemented")?;
-        let mut buf = vec![0u8; IDENTIFY_LEN];
+        let mut buf = PageBuffer::new(IDENTIFY_LEN);
         let kr = unsafe { f(self.iface as *mut c_void, buf.as_mut_ptr(), 0) };
         if kr != KERN_SUCCESS {
             return Err(format!("GetIdentifyData failed ({})", kr_hex(kr)));
         }
-        Ok(buf)
+        Ok(buf.to_vec())
     }
 
     /// SMART / Health Information log page (512 bytes).
     /// Uses `SMARTReadData` and falls back to `GetLogPage(02h)`.
     pub fn smart_log(&self) -> Result<Vec<u8>, String> {
-        let mut buf = vec![0u8; SMART_LOG_LEN];
+        let mut buf = PageBuffer::new(SMART_LOG_LEN);
         let mut first_error = None;
 
         if let Some(f) = self.vtable().SMARTReadData {
             let kr = unsafe { f(self.iface as *mut c_void, buf.as_mut_ptr()) };
             if kr == KERN_SUCCESS {
-                return Ok(buf);
+                return Ok(buf.to_vec());
             }
             first_error = Some(format!("SMARTReadData failed ({})", kr_hex(kr)));
         }
@@ -121,7 +137,7 @@ impl NvmeSmartClient {
             .vtable()
             .GetLogPage
             .ok_or("GetLogPage is not implemented")?;
-        let mut buf = vec![0u8; len];
+        let mut buf = PageBuffer::new(len);
         let dwords_zero_based = (len / 4 - 1) as u32;
         let kr = unsafe {
             f(
@@ -134,7 +150,7 @@ impl NvmeSmartClient {
         if kr != KERN_SUCCESS {
             return Err(format!("GetLogPage({log_id:02X}h) failed ({})", kr_hex(kr)));
         }
-        Ok(buf)
+        Ok(buf.to_vec())
     }
 }
 
