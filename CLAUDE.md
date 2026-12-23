@@ -17,12 +17,12 @@ counters, and shows them in a CrystalDiskInfo-style window, a menu bar item and 
 - Bundle identifier: `io.github.drnagel.DiskInfo` (was `io.github.drnagel.DiskInfoMac`).
 - macOS 13 or later, universal binary (Apple Silicon + Intel).
 
-## Current state (version 0.7.1)
+## Current state (version 0.8.0)
 
-- Latest release: **v0.7.1**, with `DiskInfo.dmg`, `DiskInfo.zip` and a `.sha256` for each,
+- Latest release: **v0.8.0**, with `DiskInfo.dmg`, `DiskInfo.zip` and a `.sha256` for each,
   built by `.github/workflows/release.yml` on every `v*` tag.
 - Phases 1, 3, 4 and 5 of `docs/ROADMAP.md` are done; phase 2 is partly done.
-- **Not released yet:** the NVMe error log (`crates/diskinfo-core/src/error_log.rs`, app view
+- New in 0.8.0: the NVMe error log (`crates/diskinfo-core/src/error_log.rs`, app view
   `ErrorLogView.swift`). Apple's internal SSDs refuse log page 01h; other NVMe drives answer.
 - The README was redesigned: icon, badges and screenshots at the top
   (`docs/images/icon.png`, `docs/screenshots/*.png`).
@@ -84,7 +84,7 @@ then check the workflow run and the assets.
 ## Next steps
 
 1. Upload `docs/images/social-preview.png` as the repository's social preview (by hand).
-2. Release the error log as 0.8.0. Phase 2 leftovers: tell Thunderbolt and USB4 enclosures
+2. Phase 2 leftovers: tell Thunderbolt and USB4 enclosures
    apart more precisely; look into USB bridges that allow pass-through without a kernel
    extension.
 3. Developer ID signing and notarization, so the DMG opens without the Gatekeeper warning;
