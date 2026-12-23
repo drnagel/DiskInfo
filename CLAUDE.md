@@ -17,13 +17,13 @@ counters, and shows them in a CrystalDiskInfo-style window, a menu bar item and 
 - Bundle identifier: `io.github.drnagel.DiskInfo` (was `io.github.drnagel.DiskInfoMac`).
 - macOS 13 or later, universal binary (Apple Silicon + Intel).
 
-## Current state (version 0.8.0)
+## Current state (version 0.8.1)
 
-- Latest release: **v0.8.0**, with `DiskInfo.dmg`, `DiskInfo.zip` and a `.sha256` for each,
+- Latest release: **v0.8.1**, with `DiskInfo.dmg`, `DiskInfo.zip` and a `.sha256` for each,
   built by `.github/workflows/release.yml` on every `v*` tag.
 - Phases 1, 3, 4 and 5 of `docs/ROADMAP.md` are done; phase 2 only lacks a test on real
   hardware (an ASMedia USB enclosure).
-- On `main`, not released yet:
+- New in 0.8.1:
   - Drives in Thunderbolt / USB4 enclosures show the link and the enclosure's name
     (`macos/enclosure.rs`, `Disk::enclosure`).
   - Fix for random crashes: the kernel corrupted memory next to the small buffers used for
@@ -95,8 +95,7 @@ then check the workflow run and the assets.
 
 ## Next steps
 
-1. Release what is on `main` (it fixes crashes).
-2. Confirm an NVMe drive in an ASMedia USB enclosure on real hardware.
-3. Developer ID signing and notarization, so the DMG opens without the Gatekeeper warning;
+1. Confirm an NVMe drive in an ASMedia USB enclosure on real hardware.
+2. Developer ID signing and notarization, so the DMG opens without the Gatekeeper warning;
    then a Homebrew cask.
-4. Keep the MacOSUtil catalog entry in step with any future rename or asset change.
+3. Keep the MacOSUtil catalog entry in step with any future rename or asset change.
