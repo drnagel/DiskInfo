@@ -14,6 +14,7 @@
                  │ diskinfo-core            │
                  │  model    data types     │  platform independent,
                  │  nvme     log parsing    │  unit-tested anywhere
+                 │  error_log  error list   │
                  │  health   ported rules   │
                  │  format   units          │
                  │  macos/   IOKit back end │  macOS only
@@ -78,7 +79,8 @@ No Xcode project is involved. Contributors only need Swift and Cargo.
 3. It walks up from the device to the first entry with the `NVMe SMART Capable` property
    and opens Apple's NVMe SMART user client on it (see below).
 4. The raw 512-byte health log and the 4096-byte Identify Controller data are parsed by
-   `nvme.rs`.
+   `nvme.rs`. The Error Information log (01h), when the drive gives it, is parsed by
+   `error_log.rs`.
 5. `health.rs` applies the CrystalDiskInfo rules and builds the attribute table.
 6. The result is a list of `Disk` values (serializable with serde).
 
@@ -100,7 +102,9 @@ Opening sequence (`macos/nvme_smart.rs`):
 
 1. `IOCreatePlugInInterfaceForService(entry, pluginType, kIOCFPlugInInterfaceID, ...)`
 2. `QueryInterface(kIONVMeSMARTInterfaceID)` → `IONVMeSMARTInterface **`
-3. `SMARTReadData` (falls back to `GetLogPage(0x02)`) and `GetIdentifyData(ns = 0)`
+3. `SMARTReadData` (falls back to `GetLogPage(0x02)`) and `GetIdentifyData(ns = 0)`,
+   then `GetLogPage(0x01)` for the error log. That last one is optional: Apple's internal SSDs
+   refuse it (`0xE00002E9`), and the drive is then reported with `error_log: null`
 4. `Release` + `IODestroyPlugInInterface` on drop
 
 The vtable layout is declared in `macos/ffi.rs`:
@@ -128,7 +132,8 @@ Driver), and current macOS versions discourage those. DiskInfo does not install 
 * The core only **reads**. It never sends commands that change drive state.
 * All FFI is confined to `macos/`. Registry objects are wrapped in `IoObject`, which
   releases them on drop. CF objects use the `core-foundation` crate's reference counting.
-* Buffers passed to IOKit are always the full size the interface expects (512 or 4096 bytes).
+* Buffers passed to IOKit are always the full size the interface expects (512 or 4096 bytes),
+  or, for the error log, the size requested in the call (64 bytes per entry, 4096 at most).
 
 ## App-side history
 

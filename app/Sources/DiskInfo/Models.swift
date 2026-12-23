@@ -45,6 +45,7 @@ struct Disk: Decodable, Identifiable, Equatable {
 
     static func == (lhs: Disk, rhs: Disk) -> Bool {
         lhs.id == rhs.id && lhs.health == rhs.health && lhs.smart?.log == rhs.smart?.log
+            && lhs.smart?.errorLog == rhs.smart?.errorLog
     }
 }
 
@@ -60,6 +61,8 @@ struct SmartData: Decodable {
     let kind: String
     let identify: NvmeIdentify?
     let log: NvmeSmartLog?
+    /// Nil when the drive or macOS refuses the request (e.g. Apple's internal SSDs).
+    let errorLog: NvmeErrorLog?
     let attributes: [SmartAttribute]
 }
 
@@ -107,6 +110,29 @@ struct NvmeSmartLog: Decodable, Equatable {
     /// One NVMe data unit is 1000 blocks of 512 bytes.
     var bytesRead: UInt64 { dataUnitsRead.multipliedReportingOverflow(by: 512_000).partialValue }
     var bytesWritten: UInt64 { dataUnitsWritten.multipliedReportingOverflow(by: 512_000).partialValue }
+}
+
+/// The drive's Error Information log, newest entry first.
+struct NvmeErrorLog: Decodable, Equatable {
+    let capacity: Int
+    let entries: [NvmeErrorEntry]
+}
+
+struct NvmeErrorEntry: Decodable, Equatable, Identifiable {
+    /// Number of this error over the life of the drive.
+    let errorCount: UInt64
+    /// 0 is the admin queue; the others carry reads and writes.
+    let queueId: Int
+    let statusCodeType: Int
+    let statusCode: Int
+    let description: String
+    /// The drive failed to store or return data, as opposed to refusing a command.
+    let isMediaError: Bool
+    let lba: UInt64?
+
+    var id: UInt64 { errorCount }
+    /// Type and code as in the NVMe specification, e.g. "2/81h".
+    var statusText: String { String(format: "%X/%02Xh", statusCodeType, statusCode) }
 }
 
 struct SmartAttribute: Decodable, Identifiable {

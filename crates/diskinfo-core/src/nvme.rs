@@ -189,6 +189,8 @@ pub struct NvmeIdentify {
     pub warning_temperature_celsius: Option<i32>,
     /// Critical composite temperature threshold (CCTEMP) in °C, set by the manufacturer.
     pub critical_temperature_celsius: Option<i32>,
+    /// Number of entries the Error Information log can hold (1-256).
+    pub error_log_capacity: u16,
 }
 
 /// NVMe text fields are ASCII, space padded and sometimes NUL padded.
@@ -235,6 +237,8 @@ impl NvmeIdentify {
             volatile_write_cache: vwc & 1 != 0,
             warning_temperature_celsius: kelvin_to_celsius(u16_le(buf, 266)),
             critical_temperature_celsius: kelvin_to_celsius(u16_le(buf, 268)),
+            // Stored zero based.
+            error_log_capacity: u16::from(buf[262]) + 1,
         })
     }
 
@@ -409,6 +413,7 @@ pub(crate) mod tests {
         b[280..296].copy_from_slice(&1_000_555_581_440u128.to_le_bytes());
         b[520..522].copy_from_slice(&0b0000_0100u16.to_le_bytes()); // DSM
         b[525] = 1;
+        b[262] = 63;
         b[266..268].copy_from_slice(&357u16.to_le_bytes()); // 84 °C
         b[268..270].copy_from_slice(&358u16.to_le_bytes()); // 85 °C
         b
@@ -466,6 +471,7 @@ pub(crate) mod tests {
         let id = NvmeIdentify::parse(&sample_identify()).unwrap();
         assert_eq!(id.warning_temperature_celsius, Some(84));
         assert_eq!(id.critical_temperature_celsius, Some(85));
+        assert_eq!(id.error_log_capacity, 64);
         assert_eq!(id.pci_vendor_id, 0x106B);
         assert_eq!(id.serial, "TESTSERIAL0000000000");
         assert_eq!(id.model, "EXAMPLE SSD 1TB");

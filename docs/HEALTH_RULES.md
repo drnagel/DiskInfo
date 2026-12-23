@@ -101,6 +101,27 @@ the health or temperature status.
 | Time above warning / critical | log 02h, bytes 192-199 | Minutes spent above those limits |
 | Thermal throttling level 1 / 2 | log 02h, bytes 216-231 | Times and seconds the drive slowed itself to cool down |
 
+## Error log (informational)
+
+The app's Errors view, the CLI report and the JSON list the drive's Error Information log
+(log 01h). It does **not** change the health status, as in CrystalDiskInfo: real damage already
+shows up in the critical-warning bits and in attribute 0E (media errors).
+
+Most entries are harmless. Operating systems ask drives for optional features, and each refusal
+is logged, typically as "Invalid Field in Command". The app marks these gray. Entries about
+stored data (status type 2, codes 80h-84h: write fault, unrecovered read error, end-to-end check
+errors) are marked yellow and counted as "about stored data" in the CLI report.
+
+| Field | Source (offset in the 64-byte entry) | Meaning |
+|---|---|---|
+| Number | bytes 0-7 | Counts every error over the life of the drive; 0 = unused slot |
+| Command | bytes 8-9 (queue) | Queue 0 is management, the others carry reads and writes |
+| Status | bytes 12-13, without bit 0 | Status type and code of the NVMe specification |
+| Block | bytes 16-23 | First affected LBA, shown only for errors about a block |
+
+Entries have no date, and a drive may drop them (for example when it loses power) while the
+lifetime counter, attribute 0F, keeps its value.
+
 ## Defaults and options
 
 | Setting | Default | CLI option | CrystalDiskInfo setting |

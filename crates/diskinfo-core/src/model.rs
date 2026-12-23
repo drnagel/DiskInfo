@@ -2,6 +2,7 @@
 
 use serde::Serialize;
 
+use crate::error_log::NvmeErrorLog;
 use crate::nvme::{NvmeAttribute, NvmeIdentify, NvmeSmartLog};
 
 /// Overall health verdict, using the same three levels (plus "unknown")
@@ -82,6 +83,8 @@ pub enum SmartData {
     Nvme {
         identify: Option<NvmeIdentify>,
         log: NvmeSmartLog,
+        /// `None` when the drive or macOS refuses the request (e.g. Apple's internal SSDs).
+        error_log: Option<NvmeErrorLog>,
         attributes: Vec<NvmeAttribute>,
     },
 }

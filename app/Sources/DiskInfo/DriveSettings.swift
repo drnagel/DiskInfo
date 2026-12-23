@@ -31,6 +31,7 @@ extension Disk {
                 kind: smart.kind,
                 identify: smart.identify,
                 log: smart.log,
+                errorLog: smart.errorLog,
                 attributes: smart.attributes.map { attribute in
                     // Row 02 is the composite temperature.
                     guard attribute.id == 0x02, health.temperatureCelsius != nil else { return attribute }

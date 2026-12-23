@@ -43,7 +43,7 @@ struct DiskDetailView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(maxWidth: 480)
+            .frame(maxWidth: 580)
 
             if pane == DetailPane.temperature.rawValue {
                 TemperatureHistoryView(disk: disk)
@@ -51,6 +51,8 @@ struct DiskDetailView: View {
                 WrittenHistoryView(disk: disk)
             } else if pane == DetailPane.thermal.rawValue {
                 ThermalView(disk: disk)
+            } else if pane == DetailPane.errors.rawValue, disk.smart != nil {
+                ErrorLogView(disk: disk)
             } else if let smart = disk.smart, !smart.attributes.isEmpty {
                 SmartTableView(attributes: smart.attributes)
             } else {
@@ -63,7 +65,7 @@ struct DiskDetailView: View {
 
 /// Bottom half of the detail view.
 enum DetailPane: String, CaseIterable, Identifiable {
-    case smart, temperature, written, thermal
+    case smart, temperature, written, thermal, errors
     var id: String { rawValue }
     var label: LocalizedStringKey {
         switch self {
@@ -71,6 +73,7 @@ enum DetailPane: String, CaseIterable, Identifiable {
         case .temperature: return "Temperature"
         case .written: return "Data Written"
         case .thermal: return "Thermal"
+        case .errors: return "Errors"
         }
     }
 }

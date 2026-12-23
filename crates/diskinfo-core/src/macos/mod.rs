@@ -14,6 +14,7 @@ mod ffi;
 mod nvme_smart;
 mod registry;
 
+use crate::error_log::NvmeErrorLog;
 use crate::model::{Disk, HealthReport, Interconnect, Protocol};
 use crate::nvme::{NvmeIdentify, NvmeSmartLog};
 use crate::{build_nvme_smart, Error, ScanOptions};
@@ -108,7 +109,7 @@ fn read_device(device: &IoObject, opts: &ScanOptions) -> Disk {
         disk.protocol = Protocol::Nvme;
         disk.standard = Some("NVM Express".into());
         match read_nvme(&entry) {
-            Ok((identify, log)) => apply_nvme(&mut disk, identify, log, opts),
+            Ok(data) => apply_nvme(&mut disk, data, opts),
             Err(e) => set_unavailable(
                 &mut disk,
                 format!("NVMe health data could not be read: {e}"),
@@ -137,24 +138,39 @@ fn read_device(device: &IoObject, opts: &ScanOptions) -> Disk {
     disk
 }
 
-fn read_nvme(entry: &IoObject) -> Result<(Option<NvmeIdentify>, NvmeSmartLog), String> {
+/// Everything read from one NVMe drive. Only the health log is required for a verdict.
+struct NvmeData {
+    identify: Option<NvmeIdentify>,
+    log: NvmeSmartLog,
+    error_log: Option<NvmeErrorLog>,
+}
+
+fn read_nvme(entry: &IoObject) -> Result<NvmeData, String> {
     let client = NvmeSmartClient::open(entry)?;
     let log = NvmeSmartLog::parse(&client.smart_log()?)?;
-    // Identify is optional: the health log alone is enough for a verdict.
     let identify = client
         .identify_controller()
         .ok()
         .and_then(|buf| NvmeIdentify::parse(&buf).ok())
         .filter(|id| !id.model.is_empty());
-    Ok((identify, log))
+    let capacity = identify.as_ref().map_or(1, |id| id.error_log_capacity);
+    let error_log = client
+        .error_log(capacity)
+        .ok()
+        .map(|buf| NvmeErrorLog::parse(&buf, capacity));
+    Ok(NvmeData {
+        identify,
+        log,
+        error_log,
+    })
 }
 
-fn apply_nvme(
-    disk: &mut Disk,
-    identify: Option<NvmeIdentify>,
-    log: NvmeSmartLog,
-    opts: &ScanOptions,
-) {
+fn apply_nvme(disk: &mut Disk, data: NvmeData, opts: &ScanOptions) {
+    let NvmeData {
+        identify,
+        log,
+        error_log,
+    } = data;
     if let Some(id) = &identify {
         disk.model = id.model.clone();
         if !id.firmware.is_empty() {
@@ -171,7 +187,8 @@ fn apply_nvme(
     // Every drive that answers here is an SSD.
     disk.solid_state.get_or_insert(true);
 
-    let (smart, health, features) = build_nvme_smart(&disk.model, identify, log, &opts.thresholds);
+    let (smart, health, features) =
+        build_nvme_smart(&disk.model, identify, log, error_log, &opts.thresholds);
     disk.features = features;
     disk.smart = Some(smart);
     disk.health = health;

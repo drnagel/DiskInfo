@@ -12,7 +12,7 @@
 
 - [x] All temperature sensors, the drive's warning/critical limits (WCTEMP/CCTEMP), time above
       them and thermal throttling counters (app "Thermal" view and CLI report)
-- [ ] NVMe error log (log page 01h)
+- [x] NVMe error log (log page 01h), in the app's "Errors" view, the CLI report and the JSON
 - [ ] Detect Thunderbolt vs. USB4 enclosures more precisely
 - [ ] Investigate USB bridges that expose pass-through without a kernel extension
 - Not planned: ATA/SATA S.M.A.R.T. (only older Intel Macs with internal SATA drives would

@@ -6,8 +6,11 @@ use core_foundation_sys::uuid::CFUUIDGetUUIDBytes;
 
 use super::ffi::*;
 use super::registry::{kr_hex, IoObject};
+use crate::error_log::{ERROR_ENTRY_LEN, MAX_ERROR_ENTRIES};
 use crate::nvme::{IDENTIFY_LEN, SMART_LOG_LEN};
 
+/// NVMe log identifier of the Error Information page.
+const LOG_ID_ERROR: u32 = 0x01;
 /// NVMe log identifier of the SMART / Health Information page.
 const LOG_ID_SMART: u32 = 0x02;
 
@@ -97,28 +100,41 @@ impl NvmeSmartClient {
             first_error = Some(format!("SMARTReadData failed ({})", kr_hex(kr)));
         }
 
-        if let Some(f) = self.vtable().GetLogPage {
-            buf.fill(0);
-            let dwords_zero_based = (SMART_LOG_LEN / 4 - 1) as u32;
-            let kr = unsafe {
-                f(
-                    self.iface as *mut c_void,
-                    buf.as_mut_ptr() as *mut c_void,
-                    LOG_ID_SMART,
-                    dwords_zero_based,
-                )
-            };
-            if kr == KERN_SUCCESS {
-                return Ok(buf);
-            }
-            return Err(format!(
-                "{}GetLogPage(02h) failed ({})",
-                first_error.map(|e| e + "; ").unwrap_or_default(),
-                kr_hex(kr)
-            ));
-        }
+        self.log_page(LOG_ID_SMART, SMART_LOG_LEN)
+            .map_err(|e| match first_error {
+                Some(first) => format!("{first}; {e}"),
+                None => e,
+            })
+    }
 
-        Err(first_error.unwrap_or_else(|| "no SMART read function available".into()))
+    /// The newest entries of the Error Information log page, up to `capacity` (the number
+    /// the drive says it keeps) or [`MAX_ERROR_ENTRIES`]. Many drives support it, but
+    /// Apple's internal SSDs refuse the request.
+    pub fn error_log(&self, capacity: u16) -> Result<Vec<u8>, String> {
+        let entries = usize::from(capacity).clamp(1, MAX_ERROR_ENTRIES);
+        self.log_page(LOG_ID_ERROR, entries * ERROR_ENTRY_LEN)
+    }
+
+    /// Reads the first `len` bytes (a multiple of 4) of a log page.
+    fn log_page(&self, log_id: u32, len: usize) -> Result<Vec<u8>, String> {
+        let f = self
+            .vtable()
+            .GetLogPage
+            .ok_or("GetLogPage is not implemented")?;
+        let mut buf = vec![0u8; len];
+        let dwords_zero_based = (len / 4 - 1) as u32;
+        let kr = unsafe {
+            f(
+                self.iface as *mut c_void,
+                buf.as_mut_ptr() as *mut c_void,
+                log_id,
+                dwords_zero_based,
+            )
+        };
+        if kr != KERN_SUCCESS {
+            return Err(format!("GetLogPage({log_id:02X}h) failed ({})", kr_hex(kr)));
+        }
+        Ok(buf)
     }
 }
 

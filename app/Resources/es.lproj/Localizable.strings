@@ -112,6 +112,72 @@
 "Limits are set by the manufacturer. Throttling means the drive slowed itself down to cool off." = "Los límites los fija el fabricante. La reducción térmica significa que la unidad bajó su velocidad para enfriarse.";
 "This drive does not report thermal data." = "Esta unidad no informa datos térmicos.";
 
+/* Error log */
+"Errors" = "Errores";
+"No errors in the log" = "Sin errores en el registro";
+"No error log" = "Sin registro de errores";
+"This drive does not give its error log to macOS. This is normal for Apple's internal SSDs." = "Esta unidad no entrega su registro de errores a macOS. Es normal en los SSD internos de Apple.";
+"The drive has not logged any errors." = "La unidad no ha registrado ningún error.";
+"The drive counted %lld errors over its life, but no longer keeps their details." = "La unidad contó %lld errores a lo largo de su vida, pero ya no guarda los detalles.";
+"No." = "N.º";
+"Error" = "Error";
+"Command" = "Comando";
+"Status" = "Estado";
+"Block (LBA)" = "Bloque (LBA)";
+"Management" = "Gestión";
+"Read / write" = "Lectura / escritura";
+"Data error" = "Error de datos";
+"Command refused or interrupted" = "Comando rechazado o interrumpido";
+"Newest first; drives do not record dates. Gray entries are commands the drive refused, usually harmless. Yellow ones mean it could not store or return data correctly." = "De más reciente a más antiguo; las unidades no registran fechas. Las entradas grises son comandos que la unidad rechazó, normalmente inofensivos. Las amarillas indican que no pudo guardar o devolver datos correctamente.";
+
+/* NVMe status names from the core */
+"Successful Completion" = "Completado correctamente";
+"Invalid Command Opcode" = "Código de comando no válido";
+"Invalid Field in Command" = "Campo no válido en el comando";
+"Command ID Conflict" = "Conflicto de identificador de comando";
+"Data Transfer Error" = "Error de transferencia de datos";
+"Aborted due to Power Loss Notification" = "Cancelado por aviso de corte de energía";
+"Internal Error" = "Error interno";
+"Command Abort Requested" = "Cancelación solicitada";
+"Aborted due to Queue Deletion" = "Cancelado al eliminar la cola";
+"Invalid Namespace or Format" = "Espacio de nombres o formato no válido";
+"Command Sequence Error" = "Error de secuencia de comandos";
+"Invalid PRP Offset" = "Desplazamiento PRP no válido";
+"Operation Denied" = "Operación denegada";
+"Sanitize Failed" = "Falló el borrado seguro";
+"Sanitize in Progress" = "Borrado seguro en curso";
+"Namespace is Write Protected" = "Espacio de nombres protegido contra escritura";
+"Command Interrupted" = "Comando interrumpido";
+"LBA Out of Range" = "LBA fuera de rango";
+"Capacity Exceeded" = "Capacidad superada";
+"Namespace Not Ready" = "Espacio de nombres no preparado";
+"Format in Progress" = "Formateo en curso";
+"Generic command error" = "Error de comando genérico";
+"Invalid Queue Identifier" = "Identificador de cola no válido";
+"Invalid Queue Size" = "Tamaño de cola no válido";
+"Asynchronous Event Request Limit Exceeded" = "Límite de peticiones de eventos asíncronos superado";
+"Invalid Firmware Slot" = "Ranura de firmware no válida";
+"Invalid Firmware Image" = "Imagen de firmware no válida";
+"Invalid Log Page" = "Página de registro no válida";
+"Invalid Format" = "Formato no válido";
+"Feature Not Saveable" = "La función no se puede guardar";
+"Feature Not Changeable" = "La función no se puede cambiar";
+"Feature Not Namespace Specific" = "La función no es específica del espacio de nombres";
+"Attempted Write to Read Only Range" = "Intento de escritura en un rango de solo lectura";
+"Command specific error" = "Error específico del comando";
+"Write Fault" = "Fallo de escritura";
+"Unrecovered Read Error" = "Error de lectura no recuperado";
+"End-to-end Guard Check Error" = "Error de verificación de integridad (guard)";
+"End-to-end Application Tag Check Error" = "Error de verificación de integridad (application tag)";
+"End-to-end Reference Tag Check Error" = "Error de verificación de integridad (reference tag)";
+"Compare Failure" = "La comparación no coincide";
+"Access Denied" = "Acceso denegado";
+"Deallocated or Unwritten Block" = "Bloque liberado o sin escribir";
+"Media or data integrity error" = "Error del medio o de integridad de datos";
+"Path related error" = "Error de la ruta de acceso";
+"Vendor specific error" = "Error específico del fabricante";
+"Unknown error" = "Error desconocido";
+
 /* Menus */
 "Disk" = "Disco";
 "Next Drive" = "Unidad siguiente";

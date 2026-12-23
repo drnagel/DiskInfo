@@ -15,6 +15,7 @@
 //! # Ok::<(), diskinfo_core::Error>(())
 //! ```
 
+pub mod error_log;
 pub mod format;
 pub mod health;
 pub mod model;
@@ -27,6 +28,7 @@ mod macos;
 pub use health::Thresholds;
 pub use model::{mask_serial, Disk, HealthReport, HealthStatus, Interconnect, Protocol, SmartData};
 
+use error_log::NvmeErrorLog;
 use nvme::{NvmeIdentify, NvmeSmartLog};
 
 /// Error returned when drives cannot be enumerated at all.
@@ -70,6 +72,7 @@ pub(crate) fn build_nvme_smart(
     model: &str,
     identify: Option<NvmeIdentify>,
     log: NvmeSmartLog,
+    error_log: Option<NvmeErrorLog>,
     thresholds: &Thresholds,
 ) -> (SmartData, HealthReport, Vec<String>) {
     let vendor = identify.as_ref().map(|id| id.pci_vendor_id);
@@ -91,6 +94,7 @@ pub(crate) fn build_nvme_smart(
         SmartData::Nvme {
             identify,
             log,
+            error_log,
             attributes,
         },
         report,
@@ -111,6 +115,7 @@ mod tests {
             &identify.model.clone(),
             Some(identify),
             log,
+            None,
             &Thresholds::SSD,
         );
         assert_eq!(report.status, HealthStatus::Good);

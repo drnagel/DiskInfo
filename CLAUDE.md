@@ -22,6 +22,8 @@ counters, and shows them in a CrystalDiskInfo-style window, a menu bar item and 
 - Latest release: **v0.7.1**, with `DiskInfo.dmg`, `DiskInfo.zip` and a `.sha256` for each,
   built by `.github/workflows/release.yml` on every `v*` tag.
 - Phases 1, 3, 4 and 5 of `docs/ROADMAP.md` are done; phase 2 is partly done.
+- **Not released yet:** the NVMe error log (`crates/diskinfo-core/src/error_log.rs`, app view
+  `ErrorLogView.swift`). Apple's internal SSDs refuse log page 01h; other NVMe drives answer.
 - The README was redesigned: icon, badges and screenshots at the top
   (`docs/images/icon.png`, `docs/screenshots/*.png`).
 - `docs/images/social-preview.png` (1280 × 640) is drawn by
@@ -48,6 +50,7 @@ counters, and shows them in a CrystalDiskInfo-style window, a menu bar item and 
   signed; there is no Developer ID signing or notarization yet.
 - **Privacy:** serial numbers are masked by default. No telemetry; the only network call is
   the optional daily update check against the GitHub releases API.
+- **Error log is informational:** it never changes the health status, as in CrystalDiskInfo.
 - **Not planned:** ATA/SATA S.M.A.R.T. (only old Intel Macs with internal SATA drives would
   benefit).
 - **Demo data for screenshots:** the written-data graph uses `data_units_written × 512000`
@@ -81,7 +84,7 @@ then check the workflow run and the assets.
 ## Next steps
 
 1. Upload `docs/images/social-preview.png` as the repository's social preview (by hand).
-2. Phase 2 leftovers: NVMe error log (log page 01h); tell Thunderbolt and USB4 enclosures
+2. Release the error log as 0.8.0. Phase 2 leftovers: tell Thunderbolt and USB4 enclosures
    apart more precisely; look into USB bridges that allow pass-through without a kernel
    extension.
 3. Developer ID signing and notarization, so the DMG opens without the Gatekeeper warning;

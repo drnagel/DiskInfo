@@ -2,6 +2,7 @@
 
 use std::fmt::Write as _;
 
+use crate::error_log::NvmeErrorLog;
 use crate::format::{bytes, duration_seconds, thousands};
 use crate::model::{mask_serial, Disk, HealthStatus, Protocol, SmartData};
 use crate::nvme::{NvmeIdentify, NvmeSmartLog};
@@ -112,7 +113,6 @@ pub fn brief(disks: &[Disk], opts: &ReportOptions) -> String {
     out
 }
 
-/// Full report in the style of CrystalDiskInfo's "Copy" output.
 /// "Thermal" lines of the full report: extra sensors, the drive's own limits and throttling.
 pub fn thermal_lines(log: &NvmeSmartLog, identify: Option<&NvmeIdentify>) -> Vec<(String, String)> {
     let mut lines = Vec::new();
@@ -158,6 +158,57 @@ pub fn thermal_lines(log: &NvmeSmartLog, identify: Option<&NvmeIdentify>) -> Vec
     lines
 }
 
+/// Error log entries printed per drive; the JSON output has all of them.
+const REPORT_ERROR_ENTRIES: usize = 10;
+
+/// "Error Log" lines of the full report: a summary, then the newest entries.
+/// `total` is the lifetime counter of the health log (attribute 0Fh).
+pub fn error_log_lines(error_log: Option<&NvmeErrorLog>, total: u64) -> Vec<(String, String)> {
+    let Some(error_log) = error_log else {
+        return vec![(
+            "Error Log".into(),
+            "not available (the drive or macOS refused the request)".into(),
+        )];
+    };
+    let count = error_log.entries.len();
+    if count == 0 {
+        let summary = match total {
+            0 => "empty".to_string(),
+            n => format!("empty ({} logged over the drive's life)", thousands(n)),
+        };
+        return vec![("Error Log".into(), summary)];
+    }
+    let mut lines = vec![(
+        "Error Log".into(),
+        format!(
+            "{count} {}, {} about stored data",
+            if count == 1 { "entry" } else { "entries" },
+            error_log.media_error_count()
+        ),
+    )];
+    for e in error_log.entries.iter().take(REPORT_ERROR_ENTRIES) {
+        let lba = e.lba.map_or(String::new(), |lba| format!(", LBA {lba}"));
+        lines.push((
+            format!("#{}", e.error_count),
+            format!(
+                "{} ({} queue, status {:X}/{:02X}h{lba})",
+                e.description,
+                e.queue_label(),
+                e.status_code_type,
+                e.status_code
+            ),
+        ));
+    }
+    if count > REPORT_ERROR_ENTRIES {
+        lines.push((
+            String::new(),
+            format!("... and {} older", count - REPORT_ERROR_ENTRIES),
+        ));
+    }
+    lines
+}
+
+/// Full report in the style of CrystalDiskInfo's "Copy" output.
 pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
     let p = Painter { color: opts.color };
     let mut out = String::new();
@@ -272,7 +323,10 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
         }
 
         if let Some(SmartData::Nvme {
-            attributes, log, ..
+            identify,
+            attributes,
+            log,
+            error_log,
         }) = &d.smart
         {
             let _ = writeln!(out, "\n  {}", p.bold("S.M.A.R.T."));
@@ -295,11 +349,9 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
                     a.display
                 );
             }
-            let identify = match &d.smart {
-                Some(SmartData::Nvme { identify, .. }) => identify.as_ref(),
-                _ => None,
-            };
-            for (label, value) in thermal_lines(log, identify) {
+            let mut lines = thermal_lines(log, identify.as_ref());
+            lines.extend(error_log_lines(error_log.as_ref(), log.error_log_entries));
+            for (label, value) in lines {
                 let _ = writeln!(out, "  {label:>18} : {value}");
             }
         }
@@ -310,6 +362,7 @@ pub fn full(disks: &[Disk], opts: &ReportOptions) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error_log::tests::sample_error_log;
     use crate::model::{HealthReport, Interconnect};
     use crate::nvme::tests::{sample_identify, sample_log};
     use crate::nvme::{NvmeIdentify, NvmeSmartLog};
@@ -318,8 +371,13 @@ mod tests {
     fn sample_disk() -> Disk {
         let identify = NvmeIdentify::parse(&sample_identify()).unwrap();
         let log = NvmeSmartLog::parse(&sample_log()).unwrap();
-        let (smart, health, features) =
-            build_nvme_smart("EXAMPLE SSD 1TB", Some(identify), log, &Thresholds::SSD);
+        let (smart, health, features) = build_nvme_smart(
+            "EXAMPLE SSD 1TB",
+            Some(identify),
+            log,
+            Some(NvmeErrorLog::parse(&sample_error_log(), 64)),
+            &Thresholds::SSD,
+        );
         Disk {
             bsd_name: Some("disk0".into()),
             model: "EXAMPLE SSD 1TB".into(),
@@ -373,6 +431,39 @@ mod tests {
         let mut d = sample_disk();
         d.health = HealthReport::unknown("no data");
         assert_eq!(health_text(&d), "Unknown");
+    }
+
+    #[test]
+    fn full_report_lists_error_log() {
+        let text = full(&[sample_disk()], &ReportOptions::default());
+        assert!(text.contains("Error Log : 3 entries, 1 about stored data"));
+        assert!(text.contains("#12 : Unrecovered Read Error (I/O queue, status 2/81h, LBA 123456)"));
+        assert!(text.contains("#11 : Invalid Field in Command (Admin queue, status 0/02h)"));
+    }
+
+    #[test]
+    fn error_log_summary_without_entries() {
+        let empty = NvmeErrorLog::parse(&[], 64);
+        assert_eq!(error_log_lines(Some(&empty), 0)[0].1, "empty");
+        assert_eq!(
+            error_log_lines(Some(&empty), 1_200)[0].1,
+            "empty (1,200 logged over the drive's life)"
+        );
+        assert!(error_log_lines(None, 0)[0].1.starts_with("not available"));
+    }
+
+    #[test]
+    fn long_error_logs_are_shortened() {
+        let mut buf = Vec::new();
+        for n in 1..=15u64 {
+            let mut e = vec![0u8; 64];
+            e[0..8].copy_from_slice(&n.to_le_bytes());
+            buf.extend(e);
+        }
+        let lines = error_log_lines(Some(&NvmeErrorLog::parse(&buf, 64)), 15);
+        assert_eq!(lines.len(), 12);
+        assert_eq!(lines[1].0, "#15");
+        assert_eq!(lines[11].1, "... and 5 older");
     }
 
     #[test]

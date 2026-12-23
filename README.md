@@ -68,6 +68,8 @@ important information on one clear screen, for free.
 - **Data written** per hour or per day, from the drive's total-writes counter.
 - **Thermal** view: all sensors, the manufacturer's warning and critical limits, time spent
   above them, and how often the drive throttled itself to cool down.
+- **Errors** view: the last errors the drive logged, newest first, telling harmless refused
+  commands apart from real read and write failures. Apple's internal SSDs do not share this log.
 - History stays on your Mac for 30 days (`~/Library/Application Support/DiskInfo/history.json`).
   Drives are identified there by a hash, never by serial number.
 
@@ -296,7 +298,7 @@ The command and the app call the same Rust core, so they always show the same ve
 | Phase | What | Status |
 |:---:|---|---|
 | 1 | Rust engine + `diskinfo` command-line tool (NVMe) | ✅ Done |
-| 2 | More NVMe data (sensors, thermal limits, throttling) | ✅ Done · error log planned |
+| 2 | More NVMe data (sensors, thermal limits, throttling, error log) | ✅ Done |
 | 3 | Native SwiftUI app with a CrystalDiskInfo-style layout | ✅ Done |
 | 4 | Menu bar temperature, alerts, history | ✅ Done |
 | 5 | Everyday use: open at login, Spanish, update notice | ✅ Done |
